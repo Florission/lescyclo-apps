@@ -1296,5 +1296,29 @@ addEventListener("orientationchange",()=>setTimeout(fitBook,300));
 requestAnimationFrame(fitBook);
 })();
 </script>
+<script>
+/* Tische leicht pulsieren lassen, wenn eine Reservierung in den nächsten 15 Minuten beginnt (nur heute, nicht bei „Da“) */
+(function(){
+const SOON=15;
+const css=document.createElement("style");css.textContent=`
+@keyframes lcSoon{0%,100%{background-color:#fff4d6;border-color:#d9a400}50%{background-color:#ffc94d;border-color:#e07b00}}
+#bookPlan .tbl.soon:not(.pick){animation:lcSoon 1.8s ease-in-out infinite;color:#3d2f00}
+body.arrMode #bookPlan .tbl.soon,body.mvMode #bookPlan .tbl.soon:not(.pick){animation:none}
+@media (prefers-reduced-motion:reduce){#bookPlan .tbl.soon:not(.pick){animation-duration:3.5s}}`;
+document.head.append(css);
+function soonTables(){const s=new Set(),dr=$("resDrawer");if($("fDate").value!==todayIso()||(dr&&!dr.hidden))return s;
+  const d=new Date(),now=d.getHours()*60+d.getMinutes();
+  for(const r of res){if(r.date!==todayIso()||!active(r)||r.status==="da")continue;
+    const diff=mins(r.time)-now;if(diff>=0&&diff<=SOON)r.tables.forEach(t=>s.add(String(t)));}
+  return s;}
+function mark(){const s=soonTables();
+  document.querySelectorAll("#bookPlan .tbl").forEach(el=>{const n=el.querySelector(".n");
+    el.classList.toggle("soon",!!n&&!el.classList.contains("deko")&&s.has(n.textContent));});}
+const _r=renderBookPlan;renderBookPlan=function(){const x=_r.apply(this,arguments);mark();return x;};
+setInterval(mark,20*1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)mark();});
+mark();
+})();
+</script>
 </body>
 </html>
