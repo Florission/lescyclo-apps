@@ -176,7 +176,7 @@
     const q = (s) => ov.querySelector(s), msg = (t) => { q('.lc-m').textContent = t; };
     ov.addEventListener('click', async (e) => {
       const a = e.target.dataset && e.target.dataset.a;
-      if (e.target === ov || a === 'close') return ov.remove();
+      if (a === 'close') return ov.remove();   // nur über „Schließen“ – kein versehentliches Zutippen
       if (a === 'copy') {
         try { await navigator.clipboard.writeText(code); msg('✓ Code kopiert – auf dem anderen Gerät einfügen.'); }
         catch (x) { q('[data-f=code]').value = code; q('[data-f=code]').select(); msg('Code steht im Feld oben – markieren und kopieren.'); }
@@ -200,7 +200,7 @@
   // QR-Code mit Link zur Verbinden-Seite (der Zugang steht nur im #-Teil und wird nie an einen Server geschickt)
   function showQR(el, code) {
     const url = new URL('../verbinden.html', location.href).href + '#' + encodeURIComponent(code);
-    const draw = () => { try { el.innerHTML = window.LCQR(url, 260); } catch (e) { el.textContent = 'QR-Code nicht möglich – Code kopieren.'; } };
+    const draw = () => { try { el.innerHTML = window.LCQR(url, 480); } catch (e) { el.textContent = 'QR-Code nicht möglich – Code kopieren.'; } };
     if (window.LCQR) return draw();
     const sc = document.createElement('script'); sc.src = '../qr.js';
     sc.onload = draw; sc.onerror = () => { el.textContent = 'QR-Code braucht Internet – Code kopieren.'; };
@@ -240,11 +240,11 @@
     st.textContent = '.lc-upd{font:inherit;font-size:15px;line-height:1;margin-left:10px;padding:6px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.18);background:rgba(255,255,255,.6);color:inherit;cursor:pointer;vertical-align:middle}.lc-upd:disabled{opacity:.7}'
       + '.lc-sync{font:inherit;font-size:12px;margin-left:8px;padding:4px 8px;border:0;border-radius:8px;background:transparent;color:#5f6b63;cursor:pointer;vertical-align:middle;text-decoration:underline dotted}.lc-sync.err{color:#b3261e}'
       + '.lc-ov{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}'
-      + '.lc-dlg{background:#fff;color:#1d2420;border-radius:16px;padding:18px;max-width:440px;width:100%;max-height:90vh;overflow:auto;font:15px/1.4 -apple-system,system-ui,sans-serif}'
+      + '.lc-dlg{background:#fff;color:#1d2420;border-radius:16px;padding:18px;max-width:540px;width:100%;max-height:94vh;overflow:auto;font:15px/1.4 -apple-system,system-ui,sans-serif}'
       + '.lc-dlg h3{margin:0 0 8px;font-size:19px}.lc-dlg p{margin:6px 0;color:#4a554e}.lc-dlg label{display:block;margin:10px 0 4px;font-weight:600}'
       + '.lc-dlg input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid #cfd6cf;border-radius:10px}'
       + '.lc-dlg .lc-row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}.lc-dlg button{font:inherit;padding:10px 14px;border-radius:10px;border:0;background:#2f6f4f;color:#fff;cursor:pointer}'
-      + '.lc-dlg button.lc-sec{background:#e7ebe6;color:#1d2420}.lc-dlg .lc-or{text-align:center;color:#8a948d;font-size:13px}.lc-dlg .lc-m{min-height:1.2em;font-weight:600}.lc-dlg hr{border:0;border-top:1px solid #e2e6e1;margin:14px 0}.lc-qr{display:flex;justify-content:center;padding:8px 0;color:#8a948d;font-size:13px}.lc-qr svg{max-width:100%;height:auto}';
+      + '.lc-dlg button.lc-sec{background:#e7ebe6;color:#1d2420}.lc-dlg .lc-or{text-align:center;color:#8a948d;font-size:13px}.lc-dlg .lc-m{min-height:1.2em;font-weight:600}.lc-dlg hr{border:0;border-top:1px solid #e2e6e1;margin:14px 0}.lc-qr{display:flex;justify-content:center;padding:8px 0;color:#8a948d;font-size:13px}.lc-qr svg{width:100%;max-width:480px;height:auto}';
     document.head.appendChild(st);
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'lc-upd'; b.textContent = '🔄';
