@@ -17,7 +17,10 @@
      – Datei <app>.json im Repo, Drei-Wege-Abgleich mit dem Stand vom letzten Mal
      ====================================================================== */
   const CFG_KEY = 'lescyclo_einkauf_sync';
-  const S = { setup: null, busy: false, again: false, state: 'off', msg: '', last: '', timer: null, waiters: [] };
+  const S = { setup: null, busy: false, again: false, state: 'off', msg: '', last: '', timer: null, waiters: [], seq: 0 };
+  // Merker: Auf diesem Gerät gibt es Änderungen, die noch nicht bei GitHub sind (überlebt auch App-Schließen)
+  const isDirty = () => { try { return localStorage.getItem(PFX + 'sync_dirty') === '1'; } catch (e) { return false; } };
+  const setDirty = (on) => { try { on ? localStorage.setItem(PFX + 'sync_dirty', '1') : localStorage.removeItem(PFX + 'sync_dirty'); } catch (e) {} };
   const J = (v) => JSON.stringify(v);
   const eq = (a, b) => J(a) === J(b);
   const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -65,13 +68,17 @@
   function setState(st, msg) {
     S.state = st; S.msg = msg || '';
     if (st === 'ok') { const d = new Date(); S.last = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+    refreshLabel();
+  }
+  function refreshLabel() {
     const el = document.querySelector('.lc-sync');
-    if (el) { el.textContent = syncLabel(); el.classList.toggle('err', st === 'err'); }
+    if (el) { el.textContent = syncLabel(); el.classList.toggle('err', S.state === 'err' || (S.state !== 'busy' && isDirty())); }
   }
   function syncLabel() {
     if (!syncOn()) return 'Abgleich einrichten';
     if (S.state === 'busy') return '⏳ gleicht ab …';
-    if (S.state === 'err') return '⚠️ ' + (S.msg || 'Fehler');
+    if (S.state === 'err') return '⚠️ ' + (isDirty() ? 'nicht hochgeladen – ' : '') + (S.msg || 'Fehler');
+    if (isDirty()) return '⚠️ nicht hochgeladen';
     if (S.state === 'wait') return '… wartet';
     return S.last ? '✓ abgeglichen ' + S.last : '✓ verbunden';
   }
@@ -82,17 +89,22 @@
     if (S.busy) { S.again = true; return new Promise((res) => S.waiters.push(res)); }
     if (S.setup.canSync && !S.setup.canSync()) { setState('wait'); schedule(4000); return false; }
     S.busy = true; setState('busy');
+    const seq0 = S.seq;
     let ok = false;
     try {
       for (let attempt = 0; attempt < 3 && !ok; attempt++) {
         const r = await gh(APP + '.json');
-        let remote = null, sha = null;
+        let remote = null, sha = null, rrev = null;
         if (r.status !== 404) {
           if (!r.ok) throw new Error(r.status === 401 ? 'Token ungültig' : r.status === 404 ? 'Repo nicht gefunden' : 'GitHub ' + r.status);
-          const j = await r.json(); sha = j.sha; remote = (JSON.parse(b64d(j.content)) || {}).data || {};
+          const j = await r.json(), f = JSON.parse(b64d(j.content)) || {}; sha = j.sha; remote = f.data || {}; rrev = f.rev || null;
         }
         if (S.setup.canSync && !S.setup.canSync()) { setState('wait'); schedule(4000); return false; }
         // ab hier ohne Unterbrechung: frischen lokalen Stand lesen, zusammenführen, zurückschreiben
+        // Letzter Upload kam bei GitHub an, die Antwort aber nicht (App zu / Netz weg)? Dann ist er der gemeinsame Stand.
+        const pend = readJ('sync_pending');
+        if (pend && rrev && pend.rev === rrev) ls.set('sync_base', J(pend.data));
+        if (pend && (!rrev || pend.rev !== rrev) && remote) ls.set('sync_pending', '');
         const baseRaw = ls.get('sync_base'), first = !baseRaw;
         const base = first ? {} : JSON.parse(baseRaw), local = readLocal(), merged = {};
         for (const k of S.setup.keys) {
@@ -103,19 +115,29 @@
           const v = sp ? sp(b, local[k], rv) : mergeVal(b, local[k], rv);
           if (v !== undefined) merged[k] = v;
         }
-        if (!eq(merged, local)) { writeLocal(merged); try { S.setup.onChange && S.setup.onChange(); } catch (e) { console.error(e); } }
-        if (remote && eq(merged, remote)) { ls.set('sync_base', J(merged)); ok = true; break; }
-        const body = { message: APP + ' – Abgleich', content: b64e(J({ app: APP, v: 1, updated: new Date().toISOString(), data: merged })) };
+        if (!eq(merged, local)) {
+          writeLocal(merged);
+          // Dieses Gerät enthält jetzt den GitHub-Stand → der ist ab sofort der gemeinsame Stand (sonst zählt ein neuer Versuch doppelt)
+          if (remote) ls.set('sync_base', J(remote));
+          try { S.setup.onChange && S.setup.onChange(); } catch (e) { console.error(e); }
+        }
+        if (remote && eq(merged, remote)) { ls.set('sync_base', J(merged)); ls.set('sync_pending', ''); ok = true; break; }
+        const rev = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        ls.set('sync_pending', J({ rev, data: merged }));
+        const body = { message: APP + ' – Abgleich', content: b64e(J({ app: APP, v: 1, rev, updated: new Date().toISOString(), data: merged })) };
         if (sha) body.sha = sha;
         const p = await gh(APP + '.json', { method: 'PUT', body: J(body) });
         if (p.status === 409 || p.status === 422) continue;   // anderes Gerät war schneller → neu abgleichen
         if (!p.ok) throw new Error(p.status === 403 || p.status === 401 ? 'kein Schreibrecht' : 'GitHub ' + p.status);
-        ls.set('sync_base', J(merged)); ok = true;
+        ls.set('sync_base', J(merged)); ls.set('sync_pending', ''); ok = true;
       }
+      if (ok && S.seq === seq0) setDirty(false);   // nur wenn während des Abgleichs nichts Neues gespeichert wurde
+      if (ok && S.seq !== seq0) S.again = true;
       setState(ok ? 'ok' : 'err', ok ? '' : 'Konflikt – gleich nochmal');
       if (!ok) schedule(3000);
     } catch (e) {
       setState('err', e && e.message === 'Failed to fetch' || e instanceof TypeError ? 'offline' : (e && e.message) || 'Fehler');
+      if (isDirty()) schedule(10000);   // ungespeicherte Änderung: in 10 Sek. erneut versuchen
     } finally {
       S.busy = false;
       const w = S.waiters.splice(0); w.forEach((f) => f(ok));
@@ -126,7 +148,10 @@
   function setupSync(opts) {
     S.setup = opts;
     setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, opts.every || 20000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
+    // sichtbar → abholen; wird die App weggewischt/gesperrt → noch offene Änderungen sofort hochladen
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' || isDirty()) syncNow(); });
+    window.addEventListener('pagehide', () => { if (isDirty()) syncNow(); });
+    window.addEventListener('pageshow', () => syncNow());
     window.addEventListener('online', () => syncNow());
     window.addEventListener('load', () => setTimeout(syncNow, 400));
   }
@@ -264,7 +289,7 @@
       load: (name) => ls.get('f_' + clean(name)) || '',
       save: (name, data) => {
         const ok = ls.set('f_' + clean(name), String(data));
-        if (S.setup && S.setup.keys.includes(clean(name)) && syncOn()) schedule(1500);   // Änderung bald hochladen
+        if (S.setup && S.setup.keys.includes(clean(name))) { S.seq++; setDirty(true); refreshLabel(); if (syncOn()) schedule(300); }   // Änderung sofort hochladen
         return ok;
       }
     }

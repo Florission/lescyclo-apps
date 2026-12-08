@@ -17,7 +17,10 @@
      – Datei <app>.json im Repo, Drei-Wege-Abgleich mit dem Stand vom letzten Mal
      ====================================================================== */
   const CFG_KEY = 'lescyclo_einkauf_sync';
-  const S = { setup: null, busy: false, again: false, state: 'off', msg: '', last: '', timer: null, waiters: [] };
+  const S = { setup: null, busy: false, again: false, state: 'off', msg: '', last: '', timer: null, waiters: [], seq: 0 };
+  // Merker: Auf diesem Gerät gibt es Änderungen, die noch nicht bei GitHub sind (überlebt auch App-Schließen)
+  const isDirty = () => { try { return localStorage.getItem(PFX + 'sync_dirty') === '1'; } catch (e) { return false; } };
+  const setDirty = (on) => { try { on ? localStorage.setItem(PFX + 'sync_dirty', '1') : localStorage.removeItem(PFX + 'sync_dirty'); } catch (e) {} };
   const J = (v) => JSON.stringify(v);
   const eq = (a, b) => J(a) === J(b);
   const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -65,13 +68,17 @@
   function setState(st, msg) {
     S.state = st; S.msg = msg || '';
     if (st === 'ok') { const d = new Date(); S.last = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+    refreshLabel();
+  }
+  function refreshLabel() {
     const el = document.querySelector('.lc-sync');
-    if (el) { el.textContent = syncLabel(); el.classList.toggle('err', st === 'err'); }
+    if (el) { el.textContent = syncLabel(); el.classList.toggle('err', S.state === 'err' || (S.state !== 'busy' && isDirty())); }
   }
   function syncLabel() {
     if (!syncOn()) return 'Abgleich einrichten';
     if (S.state === 'busy') return '⏳ gleicht ab …';
-    if (S.state === 'err') return '⚠️ ' + (S.msg || 'Fehler');
+    if (S.state === 'err') return '⚠️ ' + (isDirty() ? 'nicht hochgeladen – ' : '') + (S.msg || 'Fehler');
+    if (isDirty()) return '⚠️ nicht hochgeladen';
     if (S.state === 'wait') return '… wartet';
     return S.last ? '✓ abgeglichen ' + S.last : '✓ verbunden';
   }
@@ -82,6 +89,7 @@
     if (S.busy) { S.again = true; return new Promise((res) => S.waiters.push(res)); }
     if (S.setup.canSync && !S.setup.canSync()) { setState('wait'); schedule(4000); return false; }
     S.busy = true; setState('busy');
+    const seq0 = S.seq;
     let ok = false;
     try {
       for (let attempt = 0; attempt < 3 && !ok; attempt++) {
@@ -123,10 +131,13 @@
         if (!p.ok) throw new Error(p.status === 403 || p.status === 401 ? 'kein Schreibrecht' : 'GitHub ' + p.status);
         ls.set('sync_base', J(merged)); ls.set('sync_pending', ''); ok = true;
       }
+      if (ok && S.seq === seq0) setDirty(false);   // nur wenn während des Abgleichs nichts Neues gespeichert wurde
+      if (ok && S.seq !== seq0) S.again = true;
       setState(ok ? 'ok' : 'err', ok ? '' : 'Konflikt – gleich nochmal');
       if (!ok) schedule(3000);
     } catch (e) {
       setState('err', e && e.message === 'Failed to fetch' || e instanceof TypeError ? 'offline' : (e && e.message) || 'Fehler');
+      if (isDirty()) schedule(10000);   // ungespeicherte Änderung: in 10 Sek. erneut versuchen
     } finally {
       S.busy = false;
       const w = S.waiters.splice(0); w.forEach((f) => f(ok));
@@ -137,7 +148,10 @@
   function setupSync(opts) {
     S.setup = opts;
     setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, opts.every || 20000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
+    // sichtbar → abholen; wird die App weggewischt/gesperrt → noch offene Änderungen sofort hochladen
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' || isDirty()) syncNow(); });
+    window.addEventListener('pagehide', () => { if (isDirty()) syncNow(); });
+    window.addEventListener('pageshow', () => syncNow());
     window.addEventListener('online', () => syncNow());
     window.addEventListener('load', () => setTimeout(syncNow, 400));
   }
@@ -275,7 +289,7 @@
       load: (name) => ls.get('f_' + clean(name)) || '',
       save: (name, data) => {
         const ok = ls.set('f_' + clean(name), String(data));
-        if (S.setup && S.setup.keys.includes(clean(name)) && syncOn()) schedule(1500);   // Änderung bald hochladen
+        if (S.setup && S.setup.keys.includes(clean(name))) { S.seq++; setDirty(true); refreshLabel(); if (syncOn()) schedule(300); }   // Änderung sofort hochladen
         return ok;
       }
     }
