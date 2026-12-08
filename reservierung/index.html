@@ -330,6 +330,10 @@ input.miss{border:2px solid var(--danger);background:var(--danger-soft)}
         <p class="note">Reservierungen, die älter als 12 Monate sind, und Gäste ohne Reservierung in dieser Zeit löschen.</p>
         <div class="actions"><button id="bClean" class="danger">Alte Daten löschen</button></div>
       </div>
+      <div class="panel" id="connPanel" hidden>
+        <h2>Handy verbinden</h2>
+        <div id="connBox"></div>
+      </div>
     </div>
   </section>
 </div>
@@ -703,7 +707,8 @@ $("edAreaDel").onclick=()=>{if(cfg.areas.length<2)return say("Mindestens ein Ber
 
 /* ---------- Einstellungen ---------- */
 function renderSettings(){
-  $("sDur").value=cfg.duration;$("sCap").value=cfg.cap||"";say("","",$("sMsg"));say("","",$("bMsg"));$("bClean").textContent="Alte Daten löschen";}
+  $("sDur").value=cfg.duration;$("sCap").value=cfg.cap||"";say("","",$("sMsg"));say("","",$("bMsg"));$("bClean").textContent="Alte Daten löschen";
+  if(window.LC&&LC.renderConnect){$("connPanel").hidden=false;LC.renderConnect($("connBox"));}}
 $("sForm").addEventListener("submit",e=>{e.preventDefault();
   cfg.duration=parseInt($("sDur").value)||120;cfg.cap=$("sCap").value.trim();
   if(save("einstellungen",cfg))say("Gespeichert.","ok",$("sMsg"));renderTables();});

@@ -197,6 +197,27 @@
     document.body.appendChild(ov);
     if (on) showQR(q('.lc-qr'), code);
   }
+  // Fester Bereich (z. B. in den Einstellungen): Verbindungs-QR-Code fürs Handy, bleibt stehen
+  function renderConnect(el) {
+    if (!el) return;
+    const c = syncCfg(), on = !!(c.repo && c.token);
+    if (!on) {
+      el.innerHTML = '<p class="note">Dieses Gerät ist noch nicht verbunden.</p><div class="actions"><button type="button" data-a="setup">Abgleich einrichten</button></div>';
+      el.querySelector('[data-a=setup]').onclick = openSyncDialog;
+      return;
+    }
+    const code = 'LC1:' + btoa(J({ repo: c.repo, token: c.token }));
+    el.innerHTML = '<p class="note">Mit der Handy-Kamera (oder Google Lens) scannen und den Link öffnen – danach gleicht das Handy automatisch ab.</p>'
+      + '<div class="lc-qr" style="display:flex;justify-content:center;padding:8px 0">QR-Code wird erstellt …</div>'
+      + '<div class="actions"><button type="button" data-a="copy">Code stattdessen kopieren</button></div><div class="msg"></div>';
+    const m = el.querySelector('.msg');
+    el.querySelector('[data-a=copy]').onclick = async () => {
+      try { await navigator.clipboard.writeText(code); m.textContent = '✓ Code kopiert – am Handy unter „Abgleich einrichten“ einfügen.'; }
+      catch (x) { m.textContent = code; }
+    };
+    showQR(el.querySelector('.lc-qr'), code);
+    const svgFit = el.querySelector('.lc-qr'); if (svgFit) svgFit.style.maxWidth = '100%';
+  }
   // QR-Code mit Link zur Verbinden-Seite (der Zugang steht nur im #-Teil und wird nie an einen Server geschickt)
   function showQR(el, code) {
     const url = new URL('../verbinden.html', location.href).href + '#' + encodeURIComponent(code);
@@ -284,7 +305,7 @@
   const call = (fn, ...args) => setTimeout(() => { if (typeof window[fn] === 'function') window[fn](...args); }, 0);
   const clean = (name) => String(name).replace(/[^a-z0-9_-]/g, '');
 
-  window.LC = { ls, deliver, pickFile, call, appUpdate, setupSync, syncNow, mergeVal, showQR,
+  window.LC = { ls, deliver, pickFile, call, appUpdate, setupSync, syncNow, mergeVal, showQR, renderConnect,
     kv: {
       load: (name) => ls.get('f_' + clean(name)) || '',
       save: (name, data) => {
