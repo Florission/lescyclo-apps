@@ -221,6 +221,9 @@ pre.bon{font-family:var(--font-num);font-size:12px;background:var(--bg);border-r
 #cats button{--s:55%;min-height:64px;padding:10px 20px;font-size:19px;font-weight:700;line-height:1.15;
   background:hsl(var(--h) var(--s) 93%);border:2px solid hsl(var(--h) var(--s) 45%);color:hsl(var(--h) var(--s) 20%)}
 #cats button.on{background:hsl(var(--h) var(--s) 36%);border-color:hsl(var(--h) var(--s) 36%);color:#fff;box-shadow:0 0 0 3px hsl(var(--h) var(--s) 75%)}
+.itemGrp{grid-column:1/-1;margin:10px 0 -2px;padding:2px 0 4px 2px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:hsl(var(--h) var(--s) 40%);border-bottom:2px solid hsl(var(--h) var(--s) 55%)}
+.itemGrp:first-child{margin-top:0}
+@media (prefers-color-scheme:dark){.itemGrp{color:hsl(var(--h) var(--s) 70%)}}
 .items .item{background:hsl(var(--h) var(--s) 96%);border:1px solid hsl(var(--h) var(--s) 80%);border-left:7px solid hsl(var(--h) var(--s) 45%)}
 .items .item:active{background:hsl(var(--h) var(--s) 86%)}
 @media (prefers-color-scheme:dark){
@@ -498,6 +501,20 @@ const LEAF_MENU=[{"name":"Hauptspeisen","items":[{"nr":"7a","name":"Pho Bo","des
   for(const it of m.find(c=>c.name==="Kinder").items)if(it.nr==="22"||it.nr==="22a")it.drinks=clone(kidsOld?kidsOld.drinks:[]);
   m.push({name:"Zusätze (nur über + Extra)",hidden:true,items:clone(zus)});
   menu.splice(0,menu.length,...m);saveMenuQuiet();save("kartenVersion",6);})();
+/* Speisekarte v7: Artikel raus, „Säfte/Fritz/Wasser“, Untergruppen mit eigener Farbe (Fritz/Säfte/Wasser, Bier, Weine, Kaffee/Tee) */
+(function(){if((load("kartenVersion",1)||1)>=7)return;
+  const DEL=["6.2","23.1","214","215","216","217","411"];
+  for(const c of menu)c.items=c.items.filter(i=>!DEL.includes(i.nr));
+  for(const c of menu)if(c.name==="Säfte/Schorlen/Fritz")c.name="Säfte/Fritz/Wasser";
+  const G={"Fritz":[["201","202","203","204","205","205.1"],[25,85]],"Säfte & Schorlen":[["206","207","208","209"],[48,85]],"Wasser":[["210","211","212","213"],[200,70]],
+    "Tiger & Radler":[["615","616","616a"],[42,85]],"Alkoholfrei":[["617","618"],[150,45]],
+    "Weiß · Riesling":[["601","602","603"],[55,80]],"Weiß · Sauvignon":[["604","605","606"],[85,55]],"Rosé":[["607","608","609"],[335,70]],"Rot · Terres de Safres":[["610","611"],[355,70]],"Secret Garden":[["X1.1"],[280,35]],
+    "Kaffee":[["401","402","403"],[25,55]],"Tee":[["404","405","406","407","408","409","410"],[110,45]]};
+  for(const c of menu)for(const it of c.items)for(const [g,[nrs,col]] of Object.entries(G))if(nrs.includes(it.nr)){it.grp=g;it.col=col;}
+  for(const c of menu)if(c.items.some(i=>i.grp)){const order=[];for(const it of c.items)if(!order.includes(it.grp||""))order.push(it.grp||"");
+    c.items.sort((a,b)=>order.indexOf(a.grp||"")-order.indexOf(b.grp||""));}
+  saveMenuQuiet();save("kartenVersion",7);})();
+
 
 function saveMenuQuiet(){save("speisekarte",menu);}
 let cfg=Object.assign({ip:"",port:9100,width:48,head:"LC-POTSDAM",foot:"Keine Rechnung - kein Kassenbeleg"},load("einstellungen",{}));
@@ -529,7 +546,7 @@ function say(t,k,el){const m=el||$("msg");m.textContent=t;m.className="msg "+(k|
 const saveMenu=()=>{if(!save("speisekarte",menu))say("Speichern hat nicht geklappt!","err",$("kMsg"));};
 const sumL=ls=>(ls||[]).reduce((s,l)=>s+l.qty*l.price,0);
 const total=o=>sumL(o.lines);
-const DRINKS=["Limonaden/Smoothies","Säfte/Schorlen/Fritz","Kaffee/Tee","Bier","Weine","Aperitif/Longdrinks/Schnaps","Getränke Divers","Softdrinks","Homemade & Smoothies","Kaffee & Tee","Bier, Wein & Longdrinks"];
+const DRINKS=["Limonaden/Smoothies","Säfte/Schorlen/Fritz","Säfte/Fritz/Wasser","Kaffee/Tee","Bier","Weine","Aperitif/Longdrinks/Schnaps","Getränke Divers","Softdrinks","Homemade & Smoothies","Kaffee & Tee","Bier, Wein & Longdrinks"];
 const NOBON=l=>l.cat==="GS";
 const isFood=l=>!l.drink&&!DRINKS.includes(l.cat||"");
 const bonOrder=ls=>[...ls.filter(isFood),...ls.filter(l=>!isFood(l))];
@@ -758,7 +775,7 @@ let cat=0;
 /* Farbe je Kategorie: Getränke kühl, Speisen warm, Extras/Divers grau */
 const CAT_COL={"Softdrinks":[205,60],"Homemade & Smoothies":[168,50],"Kaffee & Tee":[30,40],"Bier, Wein & Longdrinks":[272,45],
   "Vorspeisen":[46,75],"Hauptspeisen":[6,60],"Vegan Bowls":[122,40],"Kids":[90,55],"Nachspeisen":[325,50],"Extras":[0,0],"Divers":[220,8],
-  "Limonaden/Smoothies":[168,50],"Säfte/Schorlen/Fritz":[205,60],"Kaffee/Tee":[30,40],"Bier":[45,70],"Weine":[340,45],"Aperitif/Longdrinks/Schnaps":[272,45],
+  "Limonaden/Smoothies":[168,50],"Säfte/Schorlen/Fritz":[205,60],"Säfte/Fritz/Wasser":[205,60],"Kaffee/Tee":[30,40],"Bier":[45,70],"Weine":[340,45],"Aperitif/Longdrinks/Schnaps":[272,45],
   "Dessert":[325,50],"Kinder":[90,55],"To go / Lieferung":[180,15],"Küche Divers":[220,8],"Getränke Divers":[220,8],"GS":[60,10],"Potsdamer Verpackungssteuer":[0,0]};
 const MISC=["Extras","Divers","To go / Lieferung","Küche Divers","Getränke Divers","GS","Potsdamer Verpackungssteuer"];
 const CAT_LBL={drink:"Getränke",food:"Speisen",misc:"Extras & Divers"};
@@ -782,7 +799,11 @@ function renderMenu(){renderGang();
   const ib=$("items");ib.textContent="";
   const c=menu[cat];if(!c)return;ib.style.cssText=catStyle(c.name);
   if(!c.items.length)ib.innerHTML=`<div class="empty">Keine Gerichte in dieser Kategorie.</div>`;
-  c.items.forEach(it=>{if(!it.variants.length)return;const b=document.createElement("button");b.className="item";
+  let lastG=null;
+  c.items.forEach(it=>{if(!it.variants.length)return;
+    if(it.grp&&it.grp!==lastG){const h=document.createElement("div");h.className="itemGrp";h.textContent=it.grp;if(it.col)h.style.cssText=`--h:${it.col[0]};--s:${it.col[1]}%`;ib.append(h);}
+    lastG=it.grp||null;
+    const b=document.createElement("button");b.className="item";if(it.col)b.style.cssText=`--h:${it.col[0]};--s:${it.col[1]}%`;
     b.innerHTML=`<span class="nm">${it.nr?`<span class="nr">${esc(it.nr)}.</span>`:""}${esc(it.name)}</span><span class="pr">${esc(priceText(it))}</span>`;
     b.onclick=()=>pick(it);ib.append(b);});
 }
