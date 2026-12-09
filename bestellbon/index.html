@@ -541,6 +541,13 @@ const REZEPTUREN={"name":"Rezepturen","items":[{"nr":"","name":"Limettensaft (Fl
   for(const c of menu)if(c.name==="Rezepturen")for(const it of c.items)if(R[it.name])it.recipe=R[it.name];
   for(const it of REZEPTUREN.items)if(R[it.name])it.recipe=R[it.name];
   saveMenuQuiet();save("kartenVersion",10);})();
+/* Speisekarte v11: Hanoi Mule – deutlicher Hinweis KEIN KORIANDER */
+(function(){if((load("kartenVersion",1)||1)>=11)return;
+  const fix=it=>{if(it.name==="Hanoi Mule"&&it.recipe[0]!=="!! KEIN KORIANDER !!")it.recipe.unshift("!! KEIN KORIANDER !!");};
+  for(const c of menu)if(c.name==="Rezepturen")c.items.forEach(fix);
+  REZEPTUREN.items.forEach(fix);
+  saveMenuQuiet();save("kartenVersion",11);})();
+
 
 
 
@@ -1227,6 +1234,7 @@ function recipeBytes(it){const ESC=0x1b,GS=0x1d,W=parseInt(cfg.width)||48,W2=Mat
   sz(0x11);wrap(it.name,W2).forEach(x=>{n(x);nl();});
   sz(0x00);bold(0);al(0);n("=".repeat(W));nl();nl();
   for(const r of it.recipe){if(!r){nl();continue;}
+    if(/^!!/.test(r)){al(1);sz(0x11);bold(1);b.push(GS,0x42,1);n(" "+r.replace(/!!/g,"").trim()+" ");b.push(GS,0x42,0);nl();nl();al(0);continue;}
     const head=/:$/.test(r);sz(0x01);bold(head?1:0);
     wrap((head?"":"- ")+r,W-2).forEach((x,i)=>{n((i?"  ":"")+x);nl();});}
   sz(0);bold(0);nl();n("=".repeat(W));nl();
@@ -1236,7 +1244,7 @@ function showRecipe(it){let ov=$("rzOv");
     ov.innerHTML='<div class="panel dialog"><h2 id="rzT"></h2><div id="rzB" style="line-height:1.55;font-size:17px;margin:8px 0 14px"></div><div class="note" id="rzMsg"></div><div class="actions"><button id="rzPr" class="primary big grow">Drucken</button><button id="rzX" class="big">Schließen</button></div></div>';
     document.body.append(ov);ov.onclick=e=>{if(e.target===ov)ov.hidden=true;};$("rzX").onclick=()=>{ov.hidden=true;};}
   $("rzT").textContent=it.name;$("rzMsg").textContent="";
-  $("rzB").innerHTML=it.recipe.map(r=>!r?"<br>":/:$/.test(r)?`<b>${esc(r)}</b><br>`:"• "+esc(r)+"<br>").join("");
+  $("rzB").innerHTML=it.recipe.map(r=>!r?"<br>":/^!!/.test(r)?`<div style="font-weight:800;font-size:20px;color:#e5484d;border:2px solid #e5484d;border-radius:8px;padding:4px 10px;margin:2px 0 8px;display:inline-block">${esc(r.replace(/!!/g,"").trim())}</div><br>`:/:$/.test(r)?`<b>${esc(r)}</b><br>`:"• "+esc(r)+"<br>").join("");
   $("rzPr").disabled=false;
   $("rzPr").onclick=()=>{$("rzPr").disabled=true;$("rzMsg").textContent="Wird gedruckt …";
     sendRaw(recipeBytes(it),(ok,err)=>{$("rzPr").disabled=false;$("rzMsg").textContent=ok?"Gedruckt.":"Drucken fehlgeschlagen ("+err+").";});};
