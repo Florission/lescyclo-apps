@@ -530,6 +530,12 @@ const LEAF_MENU=[{"name":"Hauptspeisen","items":[{"nr":"7a","name":"Pho Bo","des
   for(const c of menu)if(c.items.some(i=>i.grp)){const order=[];for(const it of c.items)if(!order.includes(it.grp||""))order.push(it.grp||"");
     c.items.sort((a,b)=>order.indexOf(a.grp||"")-order.indexOf(b.grp||""));}
   saveMenuQuiet();save("kartenVersion",8);})();
+/* Speisekarte v9: Kategorie „Rezepturen“ – antippen zeigt das Rezept, „Drucken“ gibt es auf dem Epson aus (nicht auf die Rechnung) */
+const REZEPTUREN={"name":"Rezepturen","items":[{"nr":"","name":"Limettensaft (Flasche / Kanister)","desc":"","variants":[{"label":"","price":0}],"options":[],"grp":"Grundrezept","col":[0,0],"recipe":["Flasche: 1 Cup weißen Zucker / Kanister: 10 Cups","Zucker im Gefäß unter Zugabe von kochendem Wasser lösen","Flasche: 10 Limetten / Kanister: 100 Limetten auspressen (Größe variiert, Menge anpassen) und Saft dazugeben","Gut durch kräftiges Schütteln vermischen","Bis zur Begrenzung mit Kaltwasser auffüllen","Nochmals schütteln"]},{"nr":"","name":"Da Chanh","desc":"","variants":[{"label":"","price":0}],"options":[],"grp":"Limonaden","col":[168,60],"recipe":["1-1½ Esslöffel brauner Zucker","Fingerbreit Limettensaft","3 Minzblätter","3 Limettenachtel","Sprudelwasser","3 Eiswürfel","mit 2-3 Minzstängeln garnieren"]},{"nr":"","name":"Green Ice Tea","desc":"","variants":[{"label":"","price":0}],"options":[],"grp":"Limonaden","col":[168,60],"recipe":["1-1½ Esslöffel brauner Zucker","Fingerbreit Limettensaft","5-6 Ingwerschnitze","4 Limettenachtel","bis zur oberen Glaswölbung grüner Tee","stilles Wasser","4 Eiswürfel","mit gespaltener Physalis am Glasrand garnieren","Bambustrinkhalm"]},{"nr":"","name":"Red Sensation","desc":"","variants":[{"label":"","price":0}],"options":[],"grp":"Limonaden","col":[168,60],"recipe":["1-1½ Esslöffel brauner Zucker","Fingerbreit Limettensaft","1-1½ Schäufelchen geeiste Himbeeren","1 Löffel Basilikumsamen","3 Minzblätter","bis zur oberen Glaswölbung Zitronengrastee","stilles Wasser","kräftig mit Löffeltrinkhalm verrühren","Papiertrinkhalm","mit 2-3 Minzstängeln garnieren"]},{"nr":"","name":"Coriander Mule","desc":"","variants":[{"label":"","price":0}],"options":[],"grp":"Limonaden","col":[168,60],"recipe":["Fingerbreit Limettensaft","fingerdicken Bund Koriander reißen und dazugeben","Gingerbeer und fingerbreit stilles Wasser","3 Eiswürfel","5-6 Ingwerschnitze","Bambustrinkhalm"]},{"nr":"","name":"Gold Buddha","desc":"","variants":[{"label":"","price":0}],"options":[],"grp":"Smoothies","col":[320,55],"recipe":["silbernes Henkelpöttchen Mangopulp","silbernes Henkelpöttchen stilles Wasser","silbernes Henkelpöttchen Kokosmilch","3-4 Eiswürfel","pürieren","Bambustrinkhalm"]},{"nr":"","name":"Good Morning Vietnam","desc":"","variants":[{"label":"","price":0}],"options":[],"grp":"Smoothies","col":[320,55],"recipe":["½-¼ Gurke","halber kleiner Finger Ingwer","ein wenig Limettensaft","3-4 Eiswürfel","pürieren","Bambustrinkhalm"]},{"nr":"","name":"Cyclo´s Delight","desc":"","variants":[{"label":"","price":0}],"options":[],"grp":"Aperitif & Longdrinks","col":[272,45],"recipe":["halber Fingerbreit Limettensaft","5cl Wermut","ordentlich Eiswürfel","mit gespaltener Physalis am Glasrand garnieren","(am Tisch) mit Tonic Water auffüllen"]},{"nr":"","name":"Cyclo´s Mule","desc":"","variants":[{"label":"","price":0}],"options":[],"grp":"Aperitif & Longdrinks","col":[272,45],"recipe":["wie Coriander Mule, aber:","+ 5cl Gin","","Coriander Mule:","Fingerbreit Limettensaft","fingerdicken Bund Koriander reißen und dazugeben","Gingerbeer und fingerbreit stilles Wasser","3 Eiswürfel","5-6 Ingwerschnitze","Bambustrinkhalm"]},{"nr":"","name":"Hanoi Mule","desc":"","variants":[{"label":"","price":0}],"options":[],"grp":"Aperitif & Longdrinks","col":[272,45],"recipe":["wie Coriander Mule, aber:","OHNE Koriander","+ 5cl Reisschnaps","","Coriander Mule:","Fingerbreit Limettensaft","fingerdicken Bund Koriander reißen und dazugeben","Gingerbeer und fingerbreit stilles Wasser","3 Eiswürfel","5-6 Ingwerschnitze","Bambustrinkhalm"]},{"nr":"","name":"Dragon´s Gin & Tonic","desc":"","variants":[{"label":"","price":0}],"options":[],"grp":"Aperitif & Longdrinks","col":[272,45],"recipe":["halber Fingerbreit Limettensaft","5cl Gin","1-2 Stängel Thymian","unter 10 Körner bunter Pfeffer","ordentlich Eiswürfel","mit gespaltener Physalis am Glasrand garnieren","(am Tisch) mit Tonic Water auffüllen"]},{"nr":"","name":"Rhabarber Fritz 43","desc":"","variants":[{"label":"","price":0}],"options":[],"grp":"Aperitif & Longdrinks","col":[272,45],"recipe":["halber Fingerbreit Limettensaft","5cl Licor 43","ordentlich Eiswürfel","mit gespaltener Physalis am Glasrand garnieren","(am Tisch) mit Rhabarberschorle auffüllen"]}]};
+(function(){if((load("kartenVersion",1)||1)>=9)return;
+  if(!menu.some(c=>c.name==="Rezepturen")){const i=menu.findIndex(c=>c.hidden);menu.splice(i<0?menu.length:i,0,clone(REZEPTUREN));}
+  saveMenuQuiet();save("kartenVersion",9);})();
+
 
 
 
@@ -793,10 +799,10 @@ let cat=0;
 const CAT_COL={"Softdrinks":[205,60],"Homemade & Smoothies":[168,50],"Kaffee & Tee":[30,40],"Bier, Wein & Longdrinks":[272,45],
   "Vorspeisen":[46,75],"Hauptspeisen":[6,60],"Vegan Bowls":[122,40],"Kids":[90,55],"Nachspeisen":[325,50],"Extras":[0,0],"Divers":[220,8],
   "Limonaden/Smoothies":[168,50],"Säfte/Schorlen/Fritz":[205,60],"Säfte/Fritz/Wasser":[205,60],"Kaffee/Tee":[30,40],"Bier":[45,70],"Weine":[340,45],"Aperitif/Longdrinks/Schnaps":[272,45],
-  "Dessert":[325,50],"Kinder":[90,55],"To go / Lieferung":[180,15],"Küche Divers":[220,8],"Getränke Divers":[220,8],"GS":[60,10],"Potsdamer Verpackungssteuer":[0,0]};
+  "Dessert":[325,50],"Kinder":[90,55],"To go / Lieferung":[180,15],"Küche Divers":[220,8],"Getränke Divers":[220,8],"GS":[60,10],"Rezepturen":[280,30],"Potsdamer Verpackungssteuer":[0,0]};
 const MISC=["Extras","Divers","To go / Lieferung","Küche Divers","Getränke Divers","GS","Potsdamer Verpackungssteuer"];
-const CAT_LBL={drink:"Getränke",food:"Speisen",misc:"Extras & Divers"};
-const catKind=n=>MISC.includes(n)?"misc":DRINKS.includes(n)?"drink":"food";
+const CAT_LBL={drink:"Getränke",food:"Speisen",misc:"Extras & Divers",info:"Info"};
+const catKind=n=>n==="Rezepturen"?"info":MISC.includes(n)?"misc":DRINKS.includes(n)?"drink":"food";
 function catStyle(n){let c=CAT_COL[n];if(!c){let x=0;for(const ch of String(n))x=(x*31+ch.charCodeAt(0))%360;c=[x,50];}
   return `--h:${c[0]};--s:${c[1]}%`;}
 function priceText(it){return it.variants.map(v=>(v.label?v.label+" ":"")+eur(v.price)).join(" · ");}
@@ -821,12 +827,13 @@ function renderMenu(){renderGang();
     if(it.grp&&it.grp!==lastG){const h=document.createElement("div");h.className="itemGrp";h.textContent=it.grp;if(it.col)h.style.cssText=`--h:${it.col[0]};--s:${it.col[1]}%`;ib.append(h);}
     lastG=it.grp||null;
     const b=document.createElement("button");b.className="item";if(it.col)b.style.cssText=`--h:${it.col[0]};--s:${it.col[1]}%`;
-    b.innerHTML=`<span class="nm">${it.nr?`<span class="nr">${esc(it.nr)}.</span>`:""}${esc(it.name)}</span><span class="pr">${esc(priceText(it))}</span>`;
+    b.innerHTML=`<span class="nm">${it.nr?`<span class="nr">${esc(it.nr)}.</span>`:""}${esc(it.name)}</span><span class="pr">${it.recipe?"Rezept · antippen":esc(priceText(it))}</span>`;
     b.onclick=()=>pick(it);ib.append(b);});
 }
 let chItem=null,chV=0,chO=0,chD=-1,chMode="pick",chLine=null,chEx=[];
 function chShow(){["chVarL","chOptL","chDrL","chFreeL","chExL"].forEach(id=>$(id).hidden=true);}
 function pick(it){
+  if(it.recipe)return showRecipe(it);
   if(it.free)return pickFree(it);
   const drinks=it.drinks||[];
   if(it.variants.length<=1&&!it.options.length&&!drinks.length)return addLine(it,0,"");
@@ -1095,8 +1102,8 @@ $("imOk").onclick=()=>{const t=tabs[cur],to=imTarget(),from=cur;if(!t||!to||to==
 /* ---------- Bon (ESC/POS) ---------- */
 const CP={"Ç":0x80,"ü":0x81,"é":0x82,"â":0x83,"ä":0x84,"à":0x85,"å":0x86,"ç":0x87,"ê":0x88,"ë":0x89,"è":0x8A,"ï":0x8B,"î":0x8C,"ì":0x8D,"Ä":0x8E,"Å":0x8F,
   "É":0x90,"æ":0x91,"Æ":0x92,"ô":0x93,"ö":0x94,"ò":0x95,"û":0x96,"ù":0x97,"ÿ":0x98,"Ö":0x99,"Ü":0x9A,"ø":0x9B,"£":0x9C,"Ø":0x9D,"á":0xA0,"í":0xA1,"ó":0xA2,"ú":0xA3,
-  "ñ":0xA4,"Ñ":0xA5,"€":0xD5,"ß":0xE1,"µ":0xE6,"°":0xF8,"·":0xFA,"½":0xAB,"═":0xCD,"║":0xBA,"╔":0xC9,"╗":0xBB,"╚":0xC8,"╝":0xBC,"╠":0xCC,"╣":0xB9,"─":0xC4};
-const REPL={"„":'"',"“":'"',"”":'"',"‚":"'","‘":"'","’":"'","–":"-","—":"-","…":"...","×":"x","−":"-"," ":" "};
+  "ñ":0xA4,"Ñ":0xA5,"€":0xD5,"ß":0xE1,"µ":0xE6,"°":0xF8,"·":0xFA,"½":0xAB,"¼":0xAC,"═":0xCD,"║":0xBA,"╔":0xC9,"╗":0xBB,"╚":0xC8,"╝":0xBC,"╠":0xCC,"╣":0xB9,"─":0xC4};
+const REPL={"„":'"',"“":'"',"”":'"',"‚":"'","‘":"'","’":"'","–":"-","—":"-","…":"...","×":"x","−":"-"," ":" ","´":"'"};
 function enc(str){const out=[];for(let ch of String(str)){if(REPL[ch])ch=REPL[ch];
   const c=ch.charCodeAt(0);if(c<128){out.push(c);continue;}
   if(CP[ch]!=null){out.push(CP[ch]);continue;}
@@ -1204,6 +1211,29 @@ function orderBytes(label,lines,when,called){const f=lines.filter(isFood),d=line
 window.kitchenBytes=kitchenBytes;
 function b64(arr){let s="";for(let i=0;i<arr.length;i+=4096)s+=String.fromCharCode.apply(null,arr.slice(i,i+4096));return btoa(s);}
 
+
+/* Rezepturen: Anzeige + Ausdruck auf dem Epson */
+function recipeBytes(it){const ESC=0x1b,GS=0x1d,W=parseInt(cfg.width)||48,W2=Math.floor(W/2);
+  const b=[ESC,0x40,ESC,0x74,19],n=s=>b.push(...enc(s)),nl=()=>b.push(0x0a);
+  const sz=s=>b.push(GS,0x21,s),bold=v=>b.push(ESC,0x45,v?1:0),al=a=>b.push(ESC,0x61,a);
+  al(1);sz(0x00);bold(1);n("REZEPTUR"+(it.grp?" - "+it.grp.toUpperCase():""));nl();
+  sz(0x11);wrap(it.name,W2).forEach(x=>{n(x);nl();});
+  sz(0x00);bold(0);al(0);n("=".repeat(W));nl();nl();
+  for(const r of it.recipe){if(!r){nl();continue;}
+    const head=/:$/.test(r);sz(0x01);bold(head?1:0);
+    wrap((head?"":"- ")+r,W-2).forEach((x,i)=>{n((i?"  ":"")+x);nl();});}
+  sz(0);bold(0);nl();n("=".repeat(W));nl();
+  b.push(ESC,0x64,6,GS,0x56,66,0);return b;}
+function showRecipe(it){let ov=$("rzOv");
+  if(!ov){ov=document.createElement("div");ov.className="overlay";ov.id="rzOv";
+    ov.innerHTML='<div class="panel dialog"><h2 id="rzT"></h2><div id="rzB" style="line-height:1.55;font-size:17px;margin:8px 0 14px"></div><div class="note" id="rzMsg"></div><div class="actions"><button id="rzPr" class="primary big grow">Drucken</button><button id="rzX" class="big">Schließen</button></div></div>';
+    document.body.append(ov);ov.onclick=e=>{if(e.target===ov)ov.hidden=true;};$("rzX").onclick=()=>{ov.hidden=true;};}
+  $("rzT").textContent=it.name;$("rzMsg").textContent="";
+  $("rzB").innerHTML=it.recipe.map(r=>!r?"<br>":/:$/.test(r)?`<b>${esc(r)}</b><br>`:"• "+esc(r)+"<br>").join("");
+  $("rzPr").disabled=false;
+  $("rzPr").onclick=()=>{$("rzPr").disabled=true;$("rzMsg").textContent="Wird gedruckt …";
+    sendRaw(recipeBytes(it),(ok,err)=>{$("rzPr").disabled=false;$("rzMsg").textContent=ok?"Gedruckt.":"Drucken fehlgeschlagen ("+err+").";});};
+  ov.hidden=false;}
 const pending={};
 function sendRaw(bytes,cb){if(!cfg.ip)return cb(false,"Keine Drucker-IP eingetragen (⚙).");
   const id=String(Date.now())+Math.random();pending[id]=cb;A.print(id,cfg.ip,parseInt(cfg.port)||9100,b64(bytes));}
