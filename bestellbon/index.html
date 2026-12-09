@@ -535,6 +535,13 @@ const REZEPTUREN={"name":"Rezepturen","items":[{"nr":"","name":"Limettensaft (Fl
 (function(){if((load("kartenVersion",1)||1)>=9)return;
   if(!menu.some(c=>c.name==="Rezepturen")){const i=menu.findIndex(c=>c.hidden);menu.splice(i<0?menu.length:i,0,clone(REZEPTUREN));}
   saveMenuQuiet();save("kartenVersion",9);})();
+/* Speisekarte v10: Cyclo's Mule und Hanoi Mule als vollständige Einzelrezepte */
+(function(){if((load("kartenVersion",1)||1)>=10)return;
+  const R={"Cyclo´s Mule":["Fingerbreit Limettensaft", "fingerdicken Bund Koriander reißen und dazugeben", "5cl Gin", "Gingerbeer und fingerbreit stilles Wasser", "3 Eiswürfel", "5-6 Ingwerschnitze", "Bambustrinkhalm"],"Hanoi Mule":["Fingerbreit Limettensaft", "5cl Reisschnaps", "Gingerbeer und fingerbreit stilles Wasser", "3 Eiswürfel", "5-6 Ingwerschnitze", "Bambustrinkhalm"]};
+  for(const c of menu)if(c.name==="Rezepturen")for(const it of c.items)if(R[it.name])it.recipe=R[it.name];
+  for(const it of REZEPTUREN.items)if(R[it.name])it.recipe=R[it.name];
+  saveMenuQuiet();save("kartenVersion",10);})();
+
 
 
 
