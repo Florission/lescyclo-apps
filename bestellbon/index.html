@@ -514,6 +514,23 @@ const LEAF_MENU=[{"name":"Hauptspeisen","items":[{"nr":"7a","name":"Pho Bo","des
   for(const c of menu)if(c.items.some(i=>i.grp)){const order=[];for(const it of c.items)if(!order.includes(it.grp||""))order.push(it.grp||"");
     c.items.sort((a,b)=>order.indexOf(a.grp||"")-order.indexOf(b.grp||""));}
   saveMenuQuiet();save("kartenVersion",7);})();
+/* Speisekarte v8: weitere Untergruppen (Limo/Smoothies, Hauptspeisen, Kinder, Extras, To go), Artikel/Kategorie raus */
+(function(){if((load("kartenVersion",1)||1)>=8)return;
+  const DEL=["21.2","X1.1"];
+  menu=menu.filter(c=>c.name!=="Potsdamer Verpackungssteuer");
+  for(const c of menu)c.items=c.items.filter(i=>!DEL.includes(i.nr));
+  const G={"Limonaden":[["221","222","223","224"],[168,60]],"Smoothies":[["225","226"],[320,55]],
+    "Pho":[["7a","7b","7c"],[6,65]],"Hauptgerichte":[["8","9","10","11","12","13","14","15","16"],[25,70]],"Die Vielfalt Vietnams":[["17"],[45,80]],
+    "Bowls":[["18","19","20","21"],[122,45]],"Mittagsgerichte":[["M1","M2"],[200,45]],"Lieferung":[["X1"],[0,0]],
+    "Kids Menu":[["22","22a"],[90,55]],"Kids to go":[["22b","22c"],[180,45]],
+    "Beilagen":[["1001","1002","1003","1004","1005","1006","1007","1008"],[0,0]],"Nem / Frühlingsrolle":[["1009"],[30,75]],"Kids groß":[["1010"],[90,55]],
+    "Fritz AH":[["701","702","703","704","705","706"],[25,85]],"Wein AH":[["801","802","803","804"],[340,50]],"Bier alkfr. AH":[["805","806"],[150,45]],"Verpackungssteuer":[["900","901","902"],[0,0]]};
+  for(const c of menu)for(const it of c.items){for(const [g,[nrs,col]] of Object.entries(G))if(nrs.includes(it.nr)){it.grp=g;it.col=col;}
+    if(it.nr==="617")it.col=[150,45];if(it.nr==="618")it.col=[95,55];}
+  for(const c of menu)if(c.items.some(i=>i.grp)){const order=[];for(const it of c.items)if(!order.includes(it.grp||""))order.push(it.grp||"");
+    c.items.sort((a,b)=>order.indexOf(a.grp||"")-order.indexOf(b.grp||""));}
+  saveMenuQuiet();save("kartenVersion",8);})();
+
 
 
 function saveMenuQuiet(){save("speisekarte",menu);}
