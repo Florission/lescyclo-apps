@@ -533,7 +533,7 @@ function wrap(text,w){const words=String(text).split(/\s+/);const lines=[];let c
   if(cur)lines.push(cur);return lines;}
 function lr(l,r,w){const lines=wrap(l,w-r.length-1);const last=lines.pop()||"";
   return [...lines,last+" ".repeat(Math.max(1,w-last.length-r.length))+r];}
-const BON_INFO=["Lindenstraße 4 · 14467 Potsdam","Tel. 0331 / 88731277"];
+const BON_INFO=["Lindenstraße 4 · 14467 Potsdam","Tel. 0331 / 88731276"];
 /* Bon im Kassenbon-Stil mit Doppelrahmen. Bausteine: {t,b,s(0/1/2),a(0/1)} oder {rule:[links,mitte,rechts]} */
 function bonBlocks(o,when){const W=parseInt(cfg.width)||48,IW=W-4,H=Math.floor(IW/2),bl=[];
   const add=(t,opt)=>bl.push(Object.assign({t,b:0,s:0,a:0},opt||{}));
