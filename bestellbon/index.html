@@ -261,13 +261,15 @@ pre.bon{font-family:var(--font-num);font-size:12px;background:var(--bg);border-r
   .tHead h2{font-size:22px}
   #tGrid{margin-top:0!important;grid-template-columns:minmax(0,1fr) minmax(340px,400px)}
   #menuPanel{overflow:hidden!important;padding:10px}
+  .menuBody,#menuPanel{touch-action:pan-y}
+  #items>*{min-width:0;max-width:100%}
   #menuPanel .gangTop{position:static;margin:-10px -10px 0;padding:8px 10px}
   .menuBody{flex:1;min-height:0;display:grid;grid-template-columns:215px minmax(0,1fr);gap:12px}
   #cats{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:3px 4px 3px 3px;min-width:0}
   #cats .catGrp{flex-direction:column;flex-wrap:nowrap;gap:6px}
   #cats button{width:100%;max-width:100%;text-align:left;min-height:52px;font-size:17px;padding:6px 12px;overflow-wrap:anywhere;white-space:normal}
   .catGrp+.catGrp{margin-top:8px;padding-top:8px}
-  #items{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;align-content:start;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  #items{overflow-y:auto;overflow-x:hidden;touch-action:pan-y;min-width:0;max-width:100%;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;align-content:start;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
   .item{min-height:88px}
   /* ganzer Tischplan ohne Scrollen sichtbar */
   .plan#plan{width:min(100%,calc((100dvh - var(--planTop,150px))*var(--ar,1.2)));min-width:480px}
