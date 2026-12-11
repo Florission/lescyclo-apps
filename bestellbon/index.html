@@ -608,8 +608,9 @@ const saveMenu=()=>{if(!save("speisekarte",menu))say("Speichern hat nicht geklap
 const sumL=ls=>(ls||[]).reduce((s,l)=>s+l.qty*l.price,0);
 const total=o=>sumL(o.lines);
 const DRINKS=["Limonaden/Smoothies","Säfte/Schorlen/Fritz","Säfte/Fritz/Wasser","Kaffee/Tee","Bier","Weine","Aperitif/Longdrinks/Schnaps","Aperitif/Longdrinks","Getränke Divers","Softdrinks","Homemade & Smoothies","Kaffee & Tee","Bier, Wein & Longdrinks"];
-const NOBON=l=>l.cat==="GS";
-const isFood=l=>!l.drink&&!DRINKS.includes(l.cat||"");
+/* kein Küchen-/Getränkebon: Gutscheine, Verpackungssteuer (900–902) – erscheinen nur auf der Rechnung */
+const NOBON=l=>l.cat==="GS"||["900","901","902"].includes(l.nr)||/verpackungssteuer/i.test(l.name||"");
+const isFood=l=>!NOBON(l)&&!l.drink&&!DRINKS.includes(l.cat||"");
 const bonOrder=ls=>[...ls.filter(isFood),...ls.filter(l=>!isFood(l))];
 const exKey=l=>(l.extras||[]).join("|");
 const sameLine=(a,b)=>a.name===b.name&&a.nr===b.nr&&a.variant===b.variant&&a.option===b.option&&a.price===b.price&&(a.note||"")===(b.note||"")&&(a.gang||1)===(b.gang||1)&&exKey(a)===exKey(b);
@@ -992,7 +993,8 @@ function book(){const dr=draftOf(cur);if(!dr.length)return;
   const done=()=>{const t=tabs[label]||(tabs[label]={label,lines:[],opened:when.toISOString()});
     for(const l of snap){const s=t.lines.find(x=>sameLine(x,l));if(s)s.qty+=l.qty;else t.lines.push(clone(l));}
     delete drafts[label];saveTabs();saveDrafts();noteOpen=-1;
-    show("plan");say(`Boniert auf ${label}: ${eur(sumL(snap))} – `+[food.length?"Küchenbon"+(new Set(food.map(gangOf)).size>1?"s":""):"",drinks.length?"Getränkebon":""].filter(Boolean).join(" + ")+" gedruckt.","ok",$("pMsg"));};
+    show("plan");say(`Boniert auf ${label}: ${eur(sumL(snap))} – `+[food.length?"Küchenbon"+(new Set(food.map(gangOf)).size>1?"s":""):"",drinks.length?"Getränkebon":""].filter(Boolean).join(" + ")+(food.length||drinks.length?" gedruckt.":"kein Bon nötig."),"ok",$("pMsg"));};
+  if(!food.length&&!drinks.length)return done();
   $("dBook").disabled=true;say("Bons werden gedruckt …");
   sendRaw(orderBytes(label,snap,when,(tabs[label]||{}).called),(ok,err)=>{
     if(!ok){if(view==="tisch"&&cur===label&&mode==="order")renderSide();return say("Bons nicht gedruckt – Drucker prüfen ("+err+"). Die Bestellung ist noch NICHT gebucht.","err");}
@@ -1073,6 +1075,7 @@ function renderPay(){const d=$("side"),t=tabs[cur];if(!t){mode="order";return re
   $("tPaid").onclick=()=>{const sel=selection();if(!sel.length)return say("Nichts ausgewählt.","err");
     if(armed!=="paid"){armed="paid";$("tPaid").textContent="Wirklich abrechnen?";return;}settle(sel,new Date(),false);};
   $("tKitchen").onclick=()=>{const items=selection();if(!items.length)return say("Nichts ausgewählt.","err");
+    if(!items.some(l=>!NOBON(l)))return say("Dafür gibt es keinen Bon – steht nur auf der Rechnung.","err");
     sendRaw(orderBytes(t.label,items,new Date(),t.called),(ok,err)=>say(ok?"Bons nachgedruckt.":"Drucken fehlgeschlagen ("+err+").",ok?"ok":"err"));};}
 
 /* Tisch wechseln / zusammenlegen */
@@ -1240,7 +1243,7 @@ function drinkBytes(o,when){const ESC=0x1b,GS=0x1d,W=parseInt(cfg.width)||48,W2=
   n("=".repeat(W));nl();
   b.push(ESC,0x45,0,GS,0x21,0,ESC,0x64,6,GS,0x56,66,0);return b;}
 /* Küchenbons (je Gang einer) + Getränkebon als ein Druckauftrag */
-function orderBytes(label,lines,when,called){const f=lines.filter(isFood),d=lines.filter(l=>!isFood(l));
+function orderBytes(label,lines,when,called){lines=lines.filter(l=>!NOBON(l));const f=lines.filter(isFood),d=lines.filter(l=>!isFood(l));
   const c=called||[],gangs=[...new Set(f.map(gangOf))].sort((x,y)=>x-y),multi=gangs.length>1||gangs.some(g=>g>1),out=[];
   /* jeder Gang ein eigener Küchenbon */
   for(const g of gangs)out.push(...kitchenBytes({label,lines:f.filter(l=>gangOf(l)===g),called:c,sub:multi?g+". GANG - "+(g>1&&!c.includes(g)?"AUF ABRUF":"SOFORT"):""},when));
