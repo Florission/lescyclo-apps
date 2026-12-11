@@ -467,6 +467,63 @@ const A=window.Android||{
 const load=(k,d)=>{try{const s=A.load(k);return s?JSON.parse(s):d;}catch(e){return d;}};
 const save=(k,v)=>A.save(k,JSON.stringify(v));
 const clone=o=>JSON.parse(JSON.stringify(o));
+/* Allergene laut Allergenliste von Le's Cyclo (12/2026). fix = fest drin, top = nur aufgestreut (weglassbar) → Zusatz zum Weglassen, note = wo es drin ist */
+const ALLERGENE=["Gluten","Krebstiere","Ei","Fisch","Erdnüsse","Soja","Milch","Schalenfrüchte","Sellerie","Senf","Sesam","Lupinen","Sulfite","Weichtiere"];
+const PEANUT_TOP={"Erdnüsse":"Ohne Erdnüsse","Schalenfrüchte":"Ohne Erdnüsse"};
+const ALLERGY_DATA=[
+  {nr:"1",opt:"Fleisch",fix:["Krebstiere","Fisch"],note:{"Fisch":"in der Sauce"}},
+  {nr:"1",opt:"vegan",fix:["Soja"]},
+  {nr:"2",fix:["Krebstiere","Soja","Gluten"]},
+  {nr:"3",fix:["Gluten","Soja"]},
+  {nr:"4",fix:["Gluten","Krebstiere"]},
+  {nr:"5",opt:"Fleisch",fix:["Gluten"]},
+  {nr:"5",opt:"vegan",fix:["Gluten","Soja"]},
+  {nr:"6",opt:"Fleisch",fix:["Fisch"],top:PEANUT_TOP},
+  {nr:"6",opt:"vegan",fix:["Gluten"],top:PEANUT_TOP},
+  {nr:"7a",fix:["Fisch"]},{nr:"7b",fix:["Fisch"]},{nr:"7c",fix:["Soja"]},
+  {nr:"8",opt:"Fleisch",fix:["Fisch"],top:{"Gluten":"Ohne Röstzwiebeln"}},
+  {nr:"8",opt:"vegan",fix:["Gluten"]},
+  {nr:"9",opt:"Fleisch",fix:["Gluten","Fisch"],top:PEANUT_TOP},
+  {nr:"9",opt:"vegan",fix:["Gluten","Soja"],top:PEANUT_TOP},
+  {nr:"11",fix:["Gluten","Fisch"]},
+  {nr:"12",opt:"Fleisch",fix:["Sellerie","Senf","Fisch"]},
+  {nr:"12",opt:"vegan",fix:["Sellerie","Senf","Soja"]},
+  {nr:"13",fix:["Fisch","Gluten"]},
+  {nr:"14",fix:["Gluten","Soja","Fisch"],top:{"Sesam":"Ohne Sesam"}},
+  {nr:"15",fix:["Fisch","Gluten","Soja"],top:{"Sesam":"Ohne Sesam"}},
+  {nr:"16",fix:["Gluten","Soja"],top:{"Sesam":"Ohne Sesam"}},
+  {nr:"18",fix:["Gluten","Soja"]},{nr:"20",fix:["Gluten","Soja"]},{nr:"21",fix:["Gluten","Soja"]},
+  {nr:"19",fix:["Gluten","Soja"],top:{"Sesam":"Ohne Sesam"}},
+  {nr:"22",fix:["Ei","Fisch"],top:{"Gluten":"Ohne Röstzwiebeln"}},
+  {nr:"22b",fix:["Ei","Fisch"],top:{"Gluten":"Ohne Röstzwiebeln"}},
+  {nr:"22a",fix:["Soja"],top:{"Gluten":"Ohne Röstzwiebeln"}},
+  {nr:"22c",fix:["Soja"],top:{"Gluten":"Ohne Röstzwiebeln"}},
+  {nr:"23",fix:["Gluten","Schalenfrüchte","Sesam"]},
+  {nr:"24",fix:[],top:PEANUT_TOP}];
+const ALLERGY_CATS=["Vorspeisen","Hauptspeisen","Dessert","Kinder","Extras"];
+/* Liste für ein Allergen als Zeilen (wie Rezeptur: „…:“ = Überschrift, „!!“ = Kasten) */
+function allergyLines(a){
+  const dish=nr=>{for(const c of menu)if(ALLERGY_CATS.includes(c.name))for(const it of c.items)if(it.nr===nr)return it;return null;};
+  const nm=nr=>{const it=dish(nr);return nr+". "+(it?it.name:"");};
+  const no=[],top=[],done=new Set();
+  for(const d of ALLERGY_DATA){if(done.has(d.nr))continue;
+    const all=ALLERGY_DATA.filter(x=>x.nr===d.nr);
+    const st=x=>x.fix.includes(a)?"no":(x.top&&x.top[a])?"top":"ok";
+    const states=all.map(st);
+    if(states.every(x=>x==="ok")){done.add(d.nr);continue;}
+    done.add(d.nr);
+    const same=states.every(x=>x===states[0])&&all.every(x=>((x.top||{})[a]||"")===((all[0].top||{})[a]||""));
+    for(const x of (same?[all[0]]:all)){const s2=st(x);if(s2==="ok")continue;
+      const t=nm(x.nr)+(!same&&x.opt?" ("+x.opt+")":"")+(x.note&&x.note[a]?" - "+x.note[a]:"");
+      if(s2==="no")no.push(t);else top.push(t+" -> + Extra „"+x.top[a]+"“");}}
+  const known=new Set(ALLERGY_DATA.map(d=>d.nr)),unk=[];
+  for(const c of menu)if(ALLERGY_CATS.includes(c.name))for(const it of c.items)if(it.nr&&!known.has(it.nr)&&!it.free&&!/verpackung|gebühr/i.test(it.name))unk.push(it.nr+". "+it.name);
+  const srt=x=>x.sort((p,q)=>p.localeCompare(q,"de",{numeric:true}));srt(no);srt(top);
+  const L=["NICHT möglich:"];L.push(...(no.length?no:["laut Allergenliste kein Gericht"]));L.push("");
+  if(top.length){L.push("Nur OHNE Topping möglich:");L.push(...top);L.push("");}
+  if(unk.length){L.push("Keine Angaben - in der Küche fragen:");L.push(...unk);L.push("");}
+  L.push("!! Spuren nicht ausgeschlossen !!");return L;}
+const allergyItem=it=>({name:"Allergie: "+it.allergen,head:"ALLERGIE-INFO",compact:true,recipe:allergyLines(it.allergen)});
 let menu=load("speisekarte",null)||clone(DEFAULT_MENU);
 /* Speisekarte v2: Fleisch/vegan, Kids-Getränk, Extras, Divers */
 (function(){if((load("kartenVersion",1)||1)>=2)return;
@@ -571,6 +628,13 @@ const REZEPTUREN={"name":"Rezepturen","items":[{"nr":"","name":"Limettensaft (Fl
   const VS=["900","901","902"];
   for(const c of menu)if(c.name==="To go / Lieferung")c.items=[...c.items.filter(i=>VS.includes(i.nr)),...c.items.filter(i=>!VS.includes(i.nr))];
   saveMenuQuiet();save("kartenVersion",14);})();
+/* Speisekarte v15: Kategorie „Allergien“ (Allergen antippen → Liste druckbar) + Zusatz „Ohne Sesam“ */
+(function(){if((load("kartenVersion",1)||1)>=15)return;
+  if(!menu.some(c=>c.name==="Allergien")){const i=menu.findIndex(c=>c.name==="Rezepturen"||c.hidden);
+    menu.splice(i<0?menu.length:i,0,{name:"Allergien",items:ALLERGENE.map(a=>({nr:"",name:a,desc:"",variants:[{label:"",price:0}],options:[],allergen:a}))});}
+  const z=menu.find(c=>c.hidden)||menu.find(c=>c.name==="Extras");
+  if(z&&!z.items.some(x=>x.name==="Ohne Sesam"))z.items.push({nr:"",name:"Ohne Sesam",desc:"",variants:[{label:"",price:0}],options:[],cook:"khong vung",group:"Ohne"});
+  saveMenuQuiet();save("kartenVersion",15);})();
 
 
 
@@ -838,10 +902,10 @@ let cat=0;
 const CAT_COL={"Softdrinks":[205,60],"Homemade & Smoothies":[168,50],"Kaffee & Tee":[30,40],"Bier, Wein & Longdrinks":[272,45],
   "Vorspeisen":[46,75],"Hauptspeisen":[6,60],"Vegan Bowls":[122,40],"Kids":[90,55],"Nachspeisen":[325,50],"Extras":[0,0],"Divers":[220,8],
   "Limonaden/Smoothies":[168,50],"Säfte/Schorlen/Fritz":[205,60],"Säfte/Fritz/Wasser":[205,60],"Kaffee/Tee":[30,40],"Bier":[45,70],"Weine":[340,45],"Aperitif/Longdrinks/Schnaps":[272,45],"Aperitif/Longdrinks":[272,45],
-  "Dessert":[325,50],"Kinder":[90,55],"To go / Lieferung":[180,15],"Küche Divers":[220,8],"Getränke Divers":[220,8],"GS":[60,10],"Rezepturen":[280,30],"Potsdamer Verpackungssteuer":[0,0]};
+  "Dessert":[325,50],"Kinder":[90,55],"To go / Lieferung":[180,15],"Küche Divers":[220,8],"Getränke Divers":[220,8],"GS":[60,10],"Rezepturen":[280,30],"Allergien":[0,75],"Potsdamer Verpackungssteuer":[0,0]};
 const MISC=["Extras","Divers","To go / Lieferung","Küche Divers","Getränke Divers","GS","Potsdamer Verpackungssteuer"];
 const CAT_LBL={drink:"Getränke",food:"Speisen",misc:"Extras & Divers",info:"Info"};
-const catKind=n=>n==="Rezepturen"?"info":MISC.includes(n)?"misc":DRINKS.includes(n)?"drink":"food";
+const catKind=n=>(n==="Rezepturen"||n==="Allergien")?"info":MISC.includes(n)?"misc":DRINKS.includes(n)?"drink":"food";
 function catStyle(n){let c=CAT_COL[n];if(!c){let x=0;for(const ch of String(n))x=(x*31+ch.charCodeAt(0))%360;c=[x,50];}
   return `--h:${c[0]};--s:${c[1]}%`;}
 function priceText(it){return it.variants.map(v=>(v.label?v.label+" ":"")+eur(v.price)).join(" · ");}
@@ -866,12 +930,13 @@ function renderMenu(){renderGang();
     if(it.grp&&it.grp!==lastG){const h=document.createElement("div");h.className="itemGrp";h.textContent=it.grp;if(it.col)h.style.cssText=`--h:${it.col[0]};--s:${it.col[1]}%`;ib.append(h);}
     lastG=it.grp||null;
     const b=document.createElement("button");b.className="item";if(it.col)b.style.cssText=`--h:${it.col[0]};--s:${it.col[1]}%`;
-    b.innerHTML=`<span class="nm">${it.nr?`<span class="nr">${esc(it.nr)}.</span>`:""}${esc(it.name)}</span><span class="pr">${it.recipe?"Rezept · antippen":esc(priceText(it))}</span>`;
+    b.innerHTML=`<span class="nm">${it.nr?`<span class="nr">${esc(it.nr)}.</span>`:""}${esc(it.name)}</span><span class="pr">${it.allergen?"Liste · antippen":it.recipe?"Rezept · antippen":esc(priceText(it))}</span>`;
     b.onclick=()=>pick(it);ib.append(b);});
 }
 let chItem=null,chV=0,chO=0,chD=-1,chMode="pick",chLine=null,chEx=[];
 function chShow(){["chVarL","chOptL","chDrL","chFreeL","chExL"].forEach(id=>$(id).hidden=true);}
 function pick(it){
+  if(it.allergen)return showRecipe(allergyItem(it));
   if(it.recipe)return showRecipe(it);
   if(it.free)return pickFree(it);
   const drinks=it.drinks||[];
@@ -1257,13 +1322,13 @@ function b64(arr){let s="";for(let i=0;i<arr.length;i+=4096)s+=String.fromCharCo
 function recipeBytes(it){const ESC=0x1b,GS=0x1d,W=parseInt(cfg.width)||48,W2=Math.floor(W/2);
   const b=[ESC,0x40,ESC,0x74,19],n=s=>b.push(...enc(s)),nl=()=>b.push(0x0a);
   const sz=s=>b.push(GS,0x21,s),bold=v=>b.push(ESC,0x45,v?1:0),al=a=>b.push(ESC,0x61,a);
-  al(1);sz(0x00);bold(1);n("REZEPTUR"+(it.grp?" - "+it.grp.toUpperCase():""));nl();
+  al(1);sz(0x00);bold(1);n(it.head||("REZEPTUR"+(it.grp?" - "+it.grp.toUpperCase():"")));nl();
   sz(0x22);b.push(ESC,0x47,1);wrap(it.name,Math.floor(W/3)).forEach(x=>{n(x);nl();});b.push(ESC,0x47,0);
   sz(0x00);bold(0);al(0);n("=".repeat(W));nl();nl();
   for(const r of it.recipe){if(!r){nl();continue;}
     if(/^!!/.test(r)){al(1);sz(0x11);bold(1);b.push(GS,0x42,1);n(" "+r.replace(/!!/g,"").trim()+" ");b.push(GS,0x42,0);nl();nl();al(0);continue;}
-    const head=/:$/.test(r);sz(0x11);bold(1);b.push(ESC,0x47,1);if(head)b.push(ESC,0x2d,2);
-    wrap((head?"":"- ")+r,W2-2).forEach((x,i)=>{n((i?"  ":"")+x);nl();});
+    const head=/:$/.test(r),cw=it.compact&&!head;sz(cw?0x01:0x11);bold(1);b.push(ESC,0x47,1);if(head)b.push(ESC,0x2d,2);
+    wrap((head?"":"- ")+r,cw?W-2:W2-2).forEach((x,i)=>{n((i?"  ":"")+x);nl();});
     if(head)b.push(ESC,0x2d,0);b.push(ESC,0x47,0);}
   sz(0);bold(0);nl();n("=".repeat(W));nl();
   b.push(ESC,0x64,6,GS,0x56,66,0);return b;}
