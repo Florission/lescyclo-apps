@@ -404,6 +404,14 @@ pre.bon{font-family:var(--font-num);font-size:12px;background:var(--bg);border-r
         <div class="actions"><button type="button" id="sTest">Testdruck</button><button type="submit" class="primary">Speichern</button></div>
         <div class="msg" id="sMsg"></div>
       </form>
+      <div class="panel" id="odPanel" style="grid-column:1/-1">
+        <h2>Online-Bestellungen (Wix)</h2>
+        <p class="note">Nur auf <b>einem</b> Gerät einschalten, das dauerhaft offen ist (Kassentablet). Dieses Gerät holt alle 20 Sekunden Küchenbon, Detailbon und „BESTÄTIGT“ von lescyclo.de und druckt sie auf dem Epson. Gilt nur für dieses Gerät, wird nicht abgeglichen.</p>
+        <label style="display:flex;align-items:center;gap:10px;font-weight:700"><input type="checkbox" id="odOn" style="width:26px;height:26px"> Online-Bestellungen auf diesem Gerät drucken</label>
+        <label>Schlüssel<input id="odKey" autocomplete="off" placeholder="lc-…"></label>
+        <div class="actions"><button type="button" id="odSave" class="primary">Speichern</button><button type="button" id="odNow">Jetzt prüfen</button></div>
+        <div class="msg" id="odMsg"></div>
+      </div>
       <div class="panel">
         <h2>Vorschau des Bons</h2>
         <pre class="bon" id="preview"></pre>
@@ -1334,6 +1342,42 @@ show("plan");
     if((dy>0&&top)||(dy<0&&bot))e.preventDefault();},{passive:false});
   el.addEventListener("scroll",()=>{if(el.scrollLeft)el.scrollLeft=0;});}
   lock(document.getElementById("items"));lock(document.getElementById("cats"));})();
+
+/* Online-Bestellungen (Wix): dieses Gerät holt fällige Bons von lescyclo.de und druckt sie (Epson kann kein Server Direct Print) */
+(function(){
+  const BASE='https://www.lescyclo.de/_functions/';
+  let od=load("onlineDruck",{on:false,key:""}),busy=false,last="";
+  const el=id=>document.getElementById(id);
+  const hhmm=()=>new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+  const show=t=>{last=t;const m=el("odMsg");if(m)m.textContent=t;};
+  function fill(){if(el("odOn"))el("odOn").checked=!!od.on;if(el("odKey"))el("odKey").value=od.key||"";show(last||(od.on?"Eingeschaltet – warte auf ersten Abruf …":"Ausgeschaltet."));}
+  async function tick(force){
+    if(busy||(!od.on&&!force))return;
+    if(!od.key)return show("Schlüssel fehlt.");
+    if(!cfg.ip)return show("Keine Drucker-IP eingetragen (oben bei Bondrucker).");
+    busy=true;
+    try{
+      const r=await fetch(BASE+"bonabruf?k="+encodeURIComponent(od.key)+"&t="+Date.now(),{cache:"no-store"});
+      if(r.status===403){busy=false;return show("Schlüssel falsch.");}
+      const j=await r.json();
+      if(j&&j.b64){
+        const bin=atob(j.b64),bytes=new Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+        await new Promise(res=>sendRaw(bytes,(ok,err)=>{
+          fetch(BASE+"bonquittung?k="+encodeURIComponent(od.key)+"&job="+encodeURIComponent(j.job||"")+"&ok="+(ok?1:0)+"&code="+encodeURIComponent(ok?"":String(err||"").slice(0,30))).catch(()=>{});
+          show(ok?"Bon gedruckt um "+hhmm()+".":"Drucken fehlgeschlagen ("+err+"). Neuer Versuch in 2 Min.");res();}));
+        busy=false;setTimeout(()=>tick(),1500);return;
+      }
+      show("Verbunden. Zuletzt geprüft "+hhmm()+" – nichts Neues.");
+    }catch(e){show("lescyclo.de nicht erreichbar ("+hhmm()+"). Internet prüfen.");}
+    busy=false;
+  }
+  document.addEventListener("click",e=>{
+    if(e.target.id==="odSave"){od={on:el("odOn").checked,key:el("odKey").value.trim()};save("onlineDruck",od);show(od.on?"Gespeichert – eingeschaltet.":"Gespeichert – ausgeschaltet.");if(od.on)tick();}
+    if(e.target.id==="odNow"){od.key=el("odKey").value.trim()||od.key;show("Prüfe …");tick(true);}
+  });
+  fill();
+  setInterval(()=>tick(),20000);setTimeout(()=>tick(),4000);
+})();
 </script>
 </body>
 </html>
