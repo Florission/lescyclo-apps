@@ -1336,7 +1336,7 @@ function recipeBytes(it){const ESC=0x1b,GS=0x1d,W=parseInt(cfg.width)||48,W2=Mat
   b.push(ESC,0x64,6,GS,0x56,66,0);return b;}
 function showRecipe(it){let ov=$("rzOv");
   if(!ov){ov=document.createElement("div");ov.className="overlay";ov.id="rzOv";
-    ov.innerHTML='<div class="panel dialog"><h2 id="rzT"></h2><div id="rzB" style="line-height:1.55;font-size:17px;margin:8px 0 14px"></div><div class="note" id="rzMsg"></div><div class="actions"><button id="rzPr" class="primary big grow">Drucken</button><button id="rzX" class="big">Schließen</button></div></div>';
+    ov.innerHTML='<div class="panel dialog" style="max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);display:flex;flex-direction:column"><h2 id="rzT"></h2><div id="rzB" style="line-height:1.55;font-size:17px;margin:8px 0 14px;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y"></div><div class="note" id="rzMsg"></div><div class="actions"><button id="rzPr" class="primary big grow">Drucken</button><button id="rzX" class="big">Schließen</button></div></div>';
     document.body.append(ov);ov.onclick=e=>{if(e.target===ov)ov.hidden=true;};$("rzX").onclick=()=>{ov.hidden=true;};}
   $("rzT").textContent=it.name;$("rzMsg").textContent="";
   $("rzB").innerHTML=it.recipe.map(r=>!r?"<br>":/^!!/.test(r)?`<div style="font-weight:800;font-size:20px;color:#e5484d;border:2px solid #e5484d;border-radius:8px;padding:4px 10px;margin:2px 0 8px;display:inline-block">${esc(r.replace(/!!/g,"").trim())}</div><br>`:/:$/.test(r)?`<b>${esc(r)}</b><br>`:"• "+esc(r)+"<br>").join("");
