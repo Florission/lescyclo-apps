@@ -509,28 +509,46 @@ const ALLERGY_DATA=[
   {nr:"1010",opt:"vegan",fix:["Soja"],top:{"Gluten":"Ohne Röstzwiebeln"}}];
 const ALLERGY_CATS=["Vorspeisen","Hauptspeisen","Dessert","Kinder","Extras"];
 /* Liste für ein Allergen als Zeilen (wie Rezeptur: „…:“ = Überschrift, „!!“ = Kasten) */
-function allergyLines(a){
+function allergyLines(sel){
+  if(!Array.isArray(sel))sel=[sel];
   const dish=nr=>{for(const c of menu)if(ALLERGY_CATS.includes(c.name))for(const it of c.items)if(it.nr===nr)return it;return null;};
   const nm=nr=>{const it=dish(nr);return nr+". "+(it?it.name:"");};
-  const no=[],top=[],done=new Set();
-  for(const d of ALLERGY_DATA){if(done.has(d.nr))continue;
-    const all=ALLERGY_DATA.filter(x=>x.nr===d.nr);
-    const st=x=>x.fix.includes(a)?"no":(x.top&&x.top[a])?"top":"ok";
-    const states=all.map(st);
-    if(states.every(x=>x==="ok")){done.add(d.nr);continue;}
-    done.add(d.nr);
-    const same=states.every(x=>x===states[0])&&all.every(x=>((x.top||{})[a]||"")===((all[0].top||{})[a]||""));
-    for(const x of (same?[all[0]]:all)){const s2=st(x);if(s2==="ok")continue;
-      const t=nm(x.nr)+(!same&&x.opt?" ("+x.opt+")":"")+(x.note&&x.note[a]?" - "+x.note[a]:"");
-      if(s2==="no")no.push(t);else top.push(t+" -> + Extra „"+x.top[a]+"“");}}
+  /* je Variante: no = fest drin, top = nur aufgestreut (Zusätze zum Weglassen), ok */
+  const st=x=>{if(sel.some(a=>x.fix.includes(a)))return {s:"no",t:[]};
+    const t=[...new Set(sel.map(a=>(x.top||{})[a]).filter(Boolean))];return {s:t.length?"top":"ok",t};};
+  const why=x=>{const n=sel.filter(a=>x.fix.includes(a));const w=n.map(a=>a+(x.note&&x.note[a]?" "+x.note[a]:""));return sel.length>1||w.some(v=>v.includes(" "))?" ("+w.join(", ")+")":"";};
+  const ok=[],no=[],top=[],done=new Set();
+  for(const d of ALLERGY_DATA){if(done.has(d.nr))continue;done.add(d.nr);
+    const all=ALLERGY_DATA.filter(x=>x.nr===d.nr),S=all.map(st);
+    const same=S.every(v=>v.s===S[0].s&&v.t.join()===S[0].t.join())&&(S[0].s!=="no"||all.every(x=>why(x)===why(all[0])));
+    (same?[0]:all.map((_,i)=>i)).forEach(i=>{const x=all[i],v=S[i],t=nm(x.nr)+(!same&&x.opt?" ("+x.opt+")":"");
+      if(v.s==="ok")ok.push(t);else if(v.s==="no"){const w=why(x);no.push(!same&&x.opt&&w?nm(x.nr)+" ("+x.opt+": "+w.slice(2):t+w);}else top.push(t+" -> + Extra "+v.t.map(z=>"„"+z+"“").join(" + "));});}
   const known=new Set(ALLERGY_DATA.map(d=>d.nr)),unk=[];
   for(const c of menu)if(ALLERGY_CATS.includes(c.name))for(const it of c.items)if(it.nr&&!known.has(it.nr)&&!it.free&&!/verpackung|gebühr/i.test(it.name))unk.push(it.nr+". "+it.name);
-  const srt=x=>x.sort((p,q)=>p.localeCompare(q,"de",{numeric:true}));srt(no);srt(top);
-  const L=["NICHT möglich:"];L.push(...(no.length?no:["laut Allergenliste kein Gericht"]));L.push("");
+  const srt=x=>x.sort((p,q)=>p.localeCompare(q,"de",{numeric:true}));srt(ok);srt(no);srt(top);
+  const L=["Unproblematisch:"];L.push(...(ok.length?ok:["kein Gericht"]));L.push("");
   if(top.length){L.push("Nur OHNE Topping möglich:");L.push(...top);L.push("");}
+  L.push("NICHT möglich:");L.push(...(no.length?no:["laut Allergenliste kein Gericht"]));L.push("");
   if(unk.length){L.push("Keine Angaben - bitte Servicepersonal fragen:");L.push(...unk);L.push("");}
   L.push("!! Spuren nicht ausgeschlossen !!");return L;}
-const allergyItem=it=>({name:"Allergie: "+it.allergen,head:"ALLERGIE-INFO",compact:true,recipe:allergyLines(it.allergen)});
+const allergyItem=sel=>({name:"Allergie: "+sel.join(", "),head:"ALLERGIE-INFO",compact:true,recipe:allergyLines(sel)});
+/* Allergie-Auswahl: mehrere Allergene antippbar, Liste aktualisiert sich, Drucken */
+function showAllergy(first){let ov=document.getElementById("alOv");const sel=new Set([first]);
+  if(!ov){ov=document.createElement("div");ov.className="overlay";ov.id="alOv";
+    ov.innerHTML='<div class="panel dialog" style="max-width:720px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);display:flex;flex-direction:column"><h2>Allergien – alle zutreffenden antippen</h2><div id="alCh" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px"></div><div id="alB" style="line-height:1.45;font-size:16px;margin:4px 0 12px;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y"></div><div class="note" id="alMsg"></div><div class="actions"><button id="alPr" class="primary big grow">Drucken</button><button id="alX" class="big">Schließen</button></div></div>';
+    document.body.append(ov);ov.onclick=e=>{if(e.target===ov)ov.hidden=true;};document.getElementById("alX").onclick=()=>{ov.hidden=true;};}
+  const $$=id=>document.getElementById(id);
+  const render=()=>{const ch=$$("alCh");ch.textContent="";
+    for(const a of ALLERGENE){const b=document.createElement("button");b.textContent=a;const on=sel.has(a);
+      b.style.cssText="padding:8px 12px;border-radius:20px;font-size:16px;font-weight:700;border:2px solid #e5484d;"+(on?"background:#e5484d;color:#fff":"background:transparent;color:inherit");
+      b.onclick=()=>{if(on){if(sel.size>1)sel.delete(a);}else sel.add(a);render();};ch.append(b);}
+    const L=allergyLines([...sel]);
+    $$("alB").innerHTML=L.map(r=>!r?"<br>":/^!!/.test(r)?`<div style="font-weight:800;color:#e5484d;border:2px solid #e5484d;border-radius:8px;padding:3px 10px;margin:4px 0;display:inline-block">${esc(r.replace(/!!/g,"").trim())}</div>`:/:$/.test(r)?`<b style="font-size:18px">${esc(r)}</b><br>`:"• "+esc(r)+"<br>").join("");
+    $$("alMsg").textContent="";};
+  $$("alPr").disabled=false;
+  $$("alPr").onclick=()=>{$$("alPr").disabled=true;$$("alMsg").textContent="Wird gedruckt …";
+    sendRaw(recipeBytes(allergyItem(ALLERGENE.filter(a=>sel.has(a)))),(ok,err)=>{$$("alPr").disabled=false;$$("alMsg").textContent=ok?"Gedruckt.":"Drucken fehlgeschlagen ("+err+").";});};
+  render();$$("alB").scrollTop=0;ov.hidden=false;}
 let menu=load("speisekarte",null)||clone(DEFAULT_MENU);
 /* Speisekarte v2: Fleisch/vegan, Kids-Getränk, Extras, Divers */
 (function(){if((load("kartenVersion",1)||1)>=2)return;
@@ -947,7 +965,7 @@ function renderMenu(){renderGang();
 let chItem=null,chV=0,chO=0,chD=-1,chMode="pick",chLine=null,chEx=[];
 function chShow(){["chVarL","chOptL","chDrL","chFreeL","chExL"].forEach(id=>$(id).hidden=true);}
 function pick(it){
-  if(it.allergen)return showRecipe(allergyItem(it));
+  if(it.allergen)return showAllergy(it.allergen);
   if(it.recipe)return showRecipe(it);
   if(it.free)return pickFree(it);
   const drinks=it.drinks||[];
@@ -1334,12 +1352,12 @@ function recipeBytes(it){const ESC=0x1b,GS=0x1d,W=parseInt(cfg.width)||48,W2=Mat
   const b=[ESC,0x40,ESC,0x74,19],n=s=>b.push(...enc(s)),nl=()=>b.push(0x0a);
   const sz=s=>b.push(GS,0x21,s),bold=v=>b.push(ESC,0x45,v?1:0),al=a=>b.push(ESC,0x61,a);
   al(1);sz(0x00);bold(1);n(it.head||("REZEPTUR"+(it.grp?" - "+it.grp.toUpperCase():"")));nl();
-  sz(0x22);b.push(ESC,0x47,1);wrap(it.name,Math.floor(W/3)).forEach(x=>{n(x);nl();});b.push(ESC,0x47,0);
+  sz(it.compact?0x11:0x22);b.push(ESC,0x47,1);wrap(it.name,it.compact?W2:Math.floor(W/3)).forEach(x=>{n(x);nl();});b.push(ESC,0x47,0);
   sz(0x00);bold(0);al(0);n("=".repeat(W));nl();nl();
   for(const r of it.recipe){if(!r){nl();continue;}
-    if(/^!!/.test(r)){al(1);sz(it.compact?0x01:0x11);bold(1);b.push(GS,0x42,1);n(" "+r.replace(/!!/g,"").trim()+" ");b.push(GS,0x42,0);nl();nl();al(0);continue;}
-    const head=/:$/.test(r),cw=it.compact&&!head;sz(cw?0x01:0x11);bold(1);b.push(ESC,0x47,1);if(head)b.push(ESC,0x2d,2);
-    wrap((head?"":"- ")+r,cw?W-2:W2-2).forEach((x,i)=>{n((i?"  ":"")+x);nl();});
+    if(/^!!/.test(r)){al(1);sz(it.compact?0x00:0x11);bold(1);b.push(GS,0x42,1);n(" "+r.replace(/!!/g,"").trim()+" ");b.push(GS,0x42,0);nl();nl();al(0);continue;}
+    const head=/:$/.test(r),cw=it.compact&&!head;sz(it.compact?(head?0x01:0x00):0x11);bold(1);b.push(ESC,0x47,1);if(head)b.push(ESC,0x2d,2);
+    wrap((head?"":"- ")+r,it.compact?W-2:W2-2).forEach((x,i)=>{n((i?"  ":"")+x);nl();});
     if(head)b.push(ESC,0x2d,0);b.push(ESC,0x47,0);}
   sz(0);bold(0);nl();n("=".repeat(W));nl();
   b.push(ESC,0x64,6,GS,0x56,66,0);return b;}
