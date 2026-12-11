@@ -526,7 +526,7 @@ function allergyLines(sel){
   const known=new Set(ALLERGY_DATA.map(d=>d.nr)),unk=[];
   for(const c of menu)if(ALLERGY_CATS.includes(c.name))for(const it of c.items)if(it.nr&&!known.has(it.nr)&&!it.free&&!/verpackung|gebühr/i.test(it.name))unk.push(it.nr+". "+it.name);
   const srt=x=>x.sort((p,q)=>p.localeCompare(q,"de",{numeric:true}));srt(ok);srt(no);srt(top);
-  const L=["Unproblematisch:"];L.push(...(ok.length?ok:["kein Gericht"]));L.push("");
+  const L=[];if(no.length>10){L.push("Unproblematisch:");L.push(...(ok.length?ok:["kein Gericht"]));L.push("");}
   if(top.length){L.push("Nur OHNE Topping möglich:");L.push(...top);L.push("");}
   L.push("NICHT möglich:");L.push(...(no.length?no:["laut Allergenliste kein Gericht"]));L.push("");
   if(unk.length){L.push("Keine Angaben - bitte Servicepersonal fragen:");L.push(...unk);L.push("");}
