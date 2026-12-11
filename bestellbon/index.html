@@ -528,7 +528,7 @@ function allergyLines(a){
   const srt=x=>x.sort((p,q)=>p.localeCompare(q,"de",{numeric:true}));srt(no);srt(top);
   const L=["NICHT möglich:"];L.push(...(no.length?no:["laut Allergenliste kein Gericht"]));L.push("");
   if(top.length){L.push("Nur OHNE Topping möglich:");L.push(...top);L.push("");}
-  if(unk.length){L.push("Keine Angaben - in der Küche fragen:");L.push(...unk);L.push("");}
+  if(unk.length){L.push("Keine Angaben - bitte Servicepersonal fragen:");L.push(...unk);L.push("");}
   L.push("!! Spuren nicht ausgeschlossen !!");return L;}
 const allergyItem=it=>({name:"Allergie: "+it.allergen,head:"ALLERGIE-INFO",compact:true,recipe:allergyLines(it.allergen)});
 let menu=load("speisekarte",null)||clone(DEFAULT_MENU);
