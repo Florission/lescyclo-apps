@@ -566,6 +566,11 @@ const REZEPTUREN={"name":"Rezepturen","items":[{"nr":"","name":"Limettensaft (Fl
   const FV=["1","5","6","8","9","10","12","17"];
   for(const c of menu)if(!c.hidden)for(const it of c.items)if(FV.includes(it.nr)&&!(it.options||[]).includes("vegan"))it.options=["Fleisch","vegan"];
   saveMenuQuiet();save("kartenVersion",13);})();
+/* Speisekarte v14: To go – Verpackungssteuer (900–902) ganz oben */
+(function(){if((load("kartenVersion",1)||1)>=14)return;
+  const VS=["900","901","902"];
+  for(const c of menu)if(c.name==="To go / Lieferung")c.items=[...c.items.filter(i=>VS.includes(i.nr)),...c.items.filter(i=>!VS.includes(i.nr))];
+  saveMenuQuiet();save("kartenVersion",14);})();
 
 
 
