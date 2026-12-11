@@ -561,6 +561,11 @@ const REZEPTUREN={"name":"Rezepturen","items":[{"nr":"","name":"Limettensaft (Fl
 (function(){if((load("kartenVersion",1)||1)>=12)return;
   for(const c of menu)if(c.name==="Aperitif/Longdrinks/Schnaps")c.name="Aperitif/Longdrinks";
   saveMenuQuiet();save("kartenVersion",12);})();
+/* Speisekarte v13: Auswahl Fleisch/vegan wieder da (ging bei der Leaf-Umstellung v6 verloren) */
+(function(){if((load("kartenVersion",1)||1)>=13)return;
+  const FV=["1","5","6","8","9","10","12","17"];
+  for(const c of menu)if(!c.hidden)for(const it of c.items)if(FV.includes(it.nr)&&!(it.options||[]).includes("vegan"))it.options=["Fleisch","vegan"];
+  saveMenuQuiet();save("kartenVersion",13);})();
 
 
 
