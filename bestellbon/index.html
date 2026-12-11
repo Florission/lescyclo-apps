@@ -501,7 +501,12 @@ const ALLERGY_DATA=[
   {nr:"22a",fix:["Soja"],top:{"Gluten":"Ohne Röstzwiebeln"}},
   {nr:"22c",fix:["Soja"],top:{"Gluten":"Ohne Röstzwiebeln"}},
   {nr:"23",fix:["Gluten","Schalenfrüchte","Sesam"]},
-  {nr:"24",fix:[],top:PEANUT_TOP}];
+  {nr:"24",fix:[],top:PEANUT_TOP},
+  {nr:"1001",fix:["Gluten"]},{nr:"1002",fix:["Soja","Gluten"]},
+  {nr:"1003",fix:[]},{nr:"1004",fix:[]},{nr:"1005",fix:[]},{nr:"1006",fix:[]},{nr:"1007",fix:[]},
+  {nr:"1008",fix:["Gluten"]},{nr:"1009",fix:["Gluten"]},
+  {nr:"1010",opt:"Hühnchen",fix:["Ei","Fisch"],top:{"Gluten":"Ohne Röstzwiebeln"}},
+  {nr:"1010",opt:"vegan",fix:["Soja"],top:{"Gluten":"Ohne Röstzwiebeln"}}];
 const ALLERGY_CATS=["Vorspeisen","Hauptspeisen","Dessert","Kinder","Extras"];
 /* Liste für ein Allergen als Zeilen (wie Rezeptur: „…:“ = Überschrift, „!!“ = Kasten) */
 function allergyLines(a){
@@ -637,6 +642,10 @@ const REZEPTUREN={"name":"Rezepturen","items":[{"nr":"","name":"Limettensaft (Fl
   const z=menu.find(c=>c.hidden)||menu.find(c=>c.name==="Extras");
   if(z&&!z.items.some(x=>x.name==="Ohne Sesam"))z.items.push({nr:"",name:"Ohne Sesam",desc:"",variants:[{label:"",price:0}],options:[],cook:"khong vung",group:"Ohne"});
   saveMenuQuiet();save("kartenVersion",15);})();
+/* Speisekarte v16: „Kids groß“ (1010) mit Auswahl Hühnchen/vegan */
+(function(){if((load("kartenVersion",1)||1)>=16)return;
+  for(const c of menu)for(const it of c.items)if(it.nr==="1010")it.options=["Hühnchen","vegan"];
+  saveMenuQuiet();save("kartenVersion",16);})();
 
 
 
@@ -1328,7 +1337,7 @@ function recipeBytes(it){const ESC=0x1b,GS=0x1d,W=parseInt(cfg.width)||48,W2=Mat
   sz(0x22);b.push(ESC,0x47,1);wrap(it.name,Math.floor(W/3)).forEach(x=>{n(x);nl();});b.push(ESC,0x47,0);
   sz(0x00);bold(0);al(0);n("=".repeat(W));nl();nl();
   for(const r of it.recipe){if(!r){nl();continue;}
-    if(/^!!/.test(r)){al(1);sz(0x11);bold(1);b.push(GS,0x42,1);n(" "+r.replace(/!!/g,"").trim()+" ");b.push(GS,0x42,0);nl();nl();al(0);continue;}
+    if(/^!!/.test(r)){al(1);sz(it.compact?0x01:0x11);bold(1);b.push(GS,0x42,1);n(" "+r.replace(/!!/g,"").trim()+" ");b.push(GS,0x42,0);nl();nl();al(0);continue;}
     const head=/:$/.test(r),cw=it.compact&&!head;sz(cw?0x01:0x11);bold(1);b.push(ESC,0x47,1);if(head)b.push(ESC,0x2d,2);
     wrap((head?"":"- ")+r,cw?W-2:W2-2).forEach((x,i)=>{n((i?"  ":"")+x);nl();});
     if(head)b.push(ESC,0x2d,0);b.push(ESC,0x47,0);}
