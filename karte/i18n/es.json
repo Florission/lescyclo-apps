@@ -153,5 +153,29 @@
 "t1": "Estuvo bien",
 "t2": "Muy satisfecho",
 "bye": "Gracias por venir, ¡hasta pronto!"
+},
+"al": {
+"title": "Alérgenos",
+"top": "solo como topping, se puede quitar",
+"ask": "consulte a nuestro personal",
+"meat": "con carne",
+"chicken": "con pollo",
+"traces": "Información según nuestra lista de alérgenos. No se pueden descartar trazas de otros alérgenos.",
+"n": {
+"gl": "Gluten",
+"cr": "Crustáceos",
+"eg": "Huevo",
+"fi": "Pescado",
+"pe": "Cacahuetes",
+"so": "Soja",
+"mi": "Leche",
+"nu": "Frutos de cáscara",
+"ce": "Apio",
+"mu": "Mostaza",
+"se": "Sésamo",
+"lu": "Altramuces",
+"su": "Sulfitos",
+"mo": "Moluscos"
+}
 }
 }

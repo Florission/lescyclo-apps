@@ -153,5 +153,29 @@
 "t1": "Correct",
 "t2": "Très satisfait",
 "bye": "Merci de votre visite – à bientôt !"
+},
+"al": {
+"title": "Allergènes",
+"top": "uniquement en garniture, peut être retiré",
+"ask": "veuillez demander à notre personnel",
+"meat": "avec viande",
+"chicken": "avec poulet",
+"traces": "Informations selon notre liste d'allergènes. La présence de traces d'autres allergènes ne peut être exclue.",
+"n": {
+"gl": "Gluten",
+"cr": "Crustacés",
+"eg": "Œuf",
+"fi": "Poisson",
+"pe": "Arachides",
+"so": "Soja",
+"mi": "Lait",
+"nu": "Fruits à coque",
+"ce": "Céleri",
+"mu": "Moutarde",
+"se": "Sésame",
+"lu": "Lupin",
+"su": "Sulfites",
+"mo": "Mollusques"
+}
 }
 }

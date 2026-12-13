@@ -153,5 +153,29 @@
 "t1": "Lumayan",
 "t2": "Sangat puas",
 "bye": "Terima kasih atas kunjungan Anda – sampai jumpa lagi!"
+},
+"al": {
+"title": "Alergen",
+"top": "hanya taburan, bisa dihilangkan",
+"ask": "silakan tanyakan staf kami",
+"meat": "dengan daging",
+"chicken": "dengan ayam",
+"traces": "Informasi sesuai daftar alergen kami. Jejak alergen lain tidak dapat dikesampingkan.",
+"n": {
+"gl": "Gluten",
+"cr": "Krustasea",
+"eg": "Telur",
+"fi": "Ikan",
+"pe": "Kacang tanah",
+"so": "Kedelai",
+"mi": "Susu",
+"nu": "Kacang pohon",
+"ce": "Seledri",
+"mu": "Mustard",
+"se": "Wijen",
+"lu": "Lupin",
+"su": "Sulfit",
+"mo": "Moluska"
+}
 }
 }

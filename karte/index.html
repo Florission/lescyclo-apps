@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -69,6 +69,8 @@ section{scroll-margin-top:110px}
 .desc{color:var(--muted);font-size:15px;margin-top:3px}
 .tag{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:600;color:var(--vegan);background:var(--vegan-soft);border-radius:999px;padding:2px 9px}
 .tag::before{content:"🌱 "}
+.alg{margin-top:7px;font-size:13.5px;color:#7a4b12;background:#fff8ea;border:1px solid #f0e0bd;border-radius:8px;padding:5px 9px}
+.alg b{font-weight:650}.alg .vl{font-weight:600}.alg .tp{color:#8a6a3a;font-style:italic}
 .note{margin:28px 0 0;padding:14px;border-radius:12px;background:#fff8ea;border:1px solid #ecd9b0;font-size:14.5px}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
 [dir=rtl] .desc,[dir=rtl] .name{text-align:right}
@@ -81,7 +83,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
  <header>
   <div class="brand" style="font-size:15px;color:var(--gold);letter-spacing:.2em">VIETNAMESE KITCHEN · POTSDAM</div>
   <h1 class="brand">Le's Cyclo</h1>
-  <div class="sub" id="pickSub">Sprache wählen · Choose your language</div>
+  <div class="sub" id="pickSub">Choose your language · 选择语言 · Elige tu idioma · Choisissez votre langue</div>
  </header>
  <div class="grid" id="grid"></div>
 </div>
@@ -139,6 +141,19 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
   $("pages").innerHTML=pg.map(([k,h])=>`<a href="#${code}${h}" class="${k===page?"on":""}">${ic[k]} ${esc(T.nav[k])}</a>`).join("");
  }
 
+ function algHTML(id,T){
+  const a=ALG[id]; if(!a) return "";
+  const A=T.al, nm=c=>A.n[c], sp=A.sep||", ";
+  if(a==="ask") return `<div class="alg">⚠️ <b>${esc(A.title)}:</b> ${esc(A.ask)}</div>`;
+  const vl=v=>!v?"":v[0]==="="?v.slice(1):v==="vegan"?T.ui.vegan:A[v];
+  const lines=a.map(x=>{
+   let t=x.fix.map(nm).join(sp);
+   if(x.top&&x.top.length) t+=(t?" · ":"")+`<span class="tp">${esc(x.top.map(nm).join(sp))} (${esc(A.top)})</span>`;
+   return (x.v?`<span class="vl"><bdi>${esc(vl(x.v))}</bdi>:</span> `:"")+(t.includes("<span")?t.replace(/^[^<]*/,m=>esc(m)):esc(t));
+  });
+  return `<div class="alg">⚠️ <b>${esc(A.title)}:</b> ${lines.length>1?"<br>":""}${lines.join("<br>")}</div>`;
+ }
+
  function renderMenu(code,T){
   setLang(code,T); navHTML(code,T,"menu");
   document.title="Le's Cyclo · "+T.ui.title;
@@ -154,12 +169,12 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
      const multi=priceHTML(it.p);
      const tag=it.v?`<div><span class="tag">${esc(it.v==="v"?T.ui.vegan:T.ui.vegan_av)}</span></div>`:"";
      const d=T.d[it.id];
-     html+=`<div class="item"><div class="row"><div class="name">${it.no?`<span class="no">${it.no}.</span>`:""}<bdi>${esc(name)}</bdi></div>${multi?"":`<div class="price">${esc(it.p)} €</div>`}</div>${multi||""}${d?`<div class="desc">${esc(d)}</div>`:""}${tag}</div>`;
+     html+=`<div class="item"><div class="row"><div class="name">${it.no?`<span class="no">${it.no}.</span>`:""}<bdi>${esc(name)}</bdi></div>${multi?"":`<div class="price">${esc(it.p)} €</div>`}</div>${multi||""}${d?`<div class="desc">${esc(d)}</div>`:""}${tag}${algHTML(it.id,T)}</div>`;
     }
     html+=`</section>`;
    }
   }
-  html+=`<div class="note">⚠️ ${esc(T.ui.allergy)}</div><footer>Le's Cyclo · Potsdam</footer>`;
+  html+=`<div class="note">⚠️ ${esc(T.al.traces)} ${esc(T.ui.allergy)}</div><footer>Le's Cyclo · Potsdam</footer>`;
   $("tabs").innerHTML=tabs; $("tabs").classList.remove("hide"); $("content").innerHTML=html;
  }
 

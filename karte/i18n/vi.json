@@ -153,5 +153,29 @@
 "t1": "Tạm ổn",
 "t2": "Rất hài lòng",
 "bye": "Cảm ơn quý khách – hẹn gặp lại!"
+},
+"al": {
+"title": "Chất gây dị ứng",
+"top": "chỉ rắc lên trên, có thể bỏ",
+"ask": "vui lòng hỏi nhân viên",
+"meat": "có thịt",
+"chicken": "có gà",
+"traces": "Thông tin theo danh sách chất gây dị ứng của nhà hàng. Không thể loại trừ dấu vết của các chất gây dị ứng khác.",
+"n": {
+"gl": "Gluten",
+"cr": "Giáp xác",
+"eg": "Trứng",
+"fi": "Cá",
+"pe": "Đậu phộng",
+"so": "Đậu nành",
+"mi": "Sữa",
+"nu": "Các loại hạt",
+"ce": "Cần tây",
+"mu": "Mù tạt",
+"se": "Mè",
+"lu": "Đậu lupin",
+"su": "Sulfit",
+"mo": "Nhuyễn thể"
+}
 }
 }

@@ -80,9 +80,8 @@ window.MENU = [
  ]}
 ];
 
-// Reihenfolge der Sprachauswahl (Deutsch + 15 meistgesprochene Sprachen)
+// Reihenfolge der Sprachauswahl (15 meistgesprochene Sprachen; Deutsch bewusst nicht, 12/2026)
 window.LANGS = [
- {code:"de", name:"Deutsch", sub:"German"},
  {code:"en", name:"English", sub:"Englisch"},
  {code:"zh", name:"中文 · 普通话", sub:"Mandarin (简体)"},
  {code:"yue", name:"中文 · 粵語", sub:"Cantonese (繁體)"},
@@ -115,3 +114,36 @@ window.SIGHTS = [
  {id:"s9", icon:"🌉", dest:"Glienicker Brücke, Potsdam", mode:"transit"},
  {id:"s10", icon:"🌳", dest:"Schloss Babelsberg, Potsdam", mode:"transit"}
 ];
+
+// Allergene laut Allergenliste Le's Cyclo (wie im Bestellbon, 12/2026)
+// v: Variante (meat/vegan/chicken oder fester Text), fix: enthalten, top: nur Topping (weglassbar), ask: keine Angaben
+// gl Gluten, cr Krebstiere, eg Ei, fi Fisch, pe Erdnüsse, so Soja, mi Milch, nu Schalenfrüchte, ce Sellerie, mu Senf, se Sesam, lu Lupinen, su Sulfite, mo Weichtiere
+(function(){
+ const P=["pe","nu"];
+ window.ALG={
+  f1:[{v:"meat",fix:["cr","fi"]},{v:"vegan",fix:["so"]}],
+  f2:[{fix:["cr","so","gl"]}],
+  f3:[{fix:["gl","so"]}],
+  f4:[{fix:["gl","cr"]}],
+  f5:[{v:"meat",fix:["gl"]},{v:"vegan",fix:["gl","so"]}],
+  f6:[{v:"meat",fix:["fi"],top:P},{v:"vegan",fix:["gl"],top:P}],
+  f7:[{v:"=Pho Bo / Pho Ga",fix:["fi"]},{v:"=Pho Chay",fix:["so"]}],
+  f8:[{v:"meat",fix:["fi"],top:["gl"]},{v:"vegan",fix:["gl"]}],
+  f9:[{v:"meat",fix:["gl","fi"],top:P},{v:"vegan",fix:["gl","so"],top:P}],
+  f10:[{v:"meat",fix:["gl"]},{v:"vegan",fix:["gl","so"]}],
+  f11:[{fix:["gl","fi"]}],
+  f12:[{v:"meat",fix:["ce","mu","fi"]},{v:"vegan",fix:["ce","mu","so"]}],
+  f13:[{fix:["fi","gl"]}],
+  f14:[{fix:["gl","so","fi"],top:["se"]}],
+  f15:[{fix:["fi","gl","so"],top:["se"]}],
+  f16:[{fix:["gl","so"],top:["se"]}],
+  f17:"ask",
+  f18:[{fix:["gl","so"]}],
+  f19:[{fix:["gl","so"],top:["se"]}],
+  f20:[{fix:["gl","so"]}],
+  f21:[{fix:["gl","so"]}],
+  f22:[{v:"chicken",fix:["eg","fi"],top:["gl"]},{v:"vegan",fix:["so"],top:["gl"]}],
+  f23:[{fix:["gl","nu","se"]}],
+  f24:[{fix:[],top:P}]
+ };
+})();

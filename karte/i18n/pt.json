@@ -153,5 +153,29 @@
 "t1": "Foi razoável",
 "t2": "Muito satisfeito",
 "bye": "Obrigado pela visita – até breve!"
+},
+"al": {
+"title": "Alergénios",
+"top": "só como cobertura, pode ser retirado",
+"ask": "pergunte à nossa equipa",
+"meat": "com carne",
+"chicken": "com frango",
+"traces": "Informação segundo a nossa lista de alergénios. Não se podem excluir vestígios de outros alergénios.",
+"n": {
+"gl": "Glúten",
+"cr": "Crustáceos",
+"eg": "Ovo",
+"fi": "Peixe",
+"pe": "Amendoins",
+"so": "Soja",
+"mi": "Leite",
+"nu": "Frutos de casca rija",
+"ce": "Aipo",
+"mu": "Mostarda",
+"se": "Sésamo",
+"lu": "Tremoço",
+"su": "Sulfitos",
+"mo": "Moluscos"
+}
 }
 }

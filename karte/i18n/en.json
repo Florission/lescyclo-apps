@@ -153,5 +153,29 @@
 "t1": "It was okay",
 "t2": "Very satisfied",
 "bye": "Thank you for your visit – see you soon!"
+},
+"al": {
+"title": "Allergens",
+"top": "topping only, can be left out",
+"ask": "please ask our staff",
+"meat": "with meat",
+"chicken": "with chicken",
+"traces": "Information according to our allergen list. Traces of other allergens cannot be excluded.",
+"n": {
+"gl": "Gluten",
+"cr": "Crustaceans",
+"eg": "Egg",
+"fi": "Fish",
+"pe": "Peanuts",
+"so": "Soy",
+"mi": "Milk",
+"nu": "Tree nuts",
+"ce": "Celery",
+"mu": "Mustard",
+"se": "Sesame",
+"lu": "Lupin",
+"su": "Sulphites",
+"mo": "Molluscs"
+}
 }
 }

@@ -153,5 +153,29 @@
 "t1": "Fena değildi",
 "t2": "Çok memnun kaldım",
 "bye": "Ziyaretiniz için teşekkürler – yine bekleriz!"
+},
+"al": {
+"title": "Alerjenler",
+"top": "sadece üst malzeme, çıkarılabilir",
+"ask": "lütfen personelimize danışın",
+"meat": "etli",
+"chicken": "tavuklu",
+"traces": "Bilgiler alerjen listemize göredir. Diğer alerjenlerin eser miktarda bulunması göz ardı edilemez.",
+"n": {
+"gl": "Gluten",
+"cr": "Kabuklular",
+"eg": "Yumurta",
+"fi": "Balık",
+"pe": "Yer fıstığı",
+"so": "Soya",
+"mi": "Süt",
+"nu": "Sert kabuklu yemişler",
+"ce": "Kereviz",
+"mu": "Hardal",
+"se": "Susam",
+"lu": "Acı bakla",
+"su": "Sülfitler",
+"mo": "Yumuşakçalar"
+}
 }
 }

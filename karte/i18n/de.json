@@ -153,5 +153,29 @@
 "t1": "Ganz okay",
 "t2": "Sehr zufrieden",
 "bye": "Danke für Ihren Besuch – bis bald!"
+},
+"al": {
+"title": "Allergene",
+"top": "nur als Topping, kann weggelassen werden",
+"ask": "bitte Servicepersonal fragen",
+"meat": "mit Fleisch",
+"chicken": "mit Hühnchen",
+"traces": "Angaben laut unserer Allergenliste. Spuren anderer Allergene können nicht ausgeschlossen werden.",
+"n": {
+"gl": "Gluten",
+"cr": "Krebstiere",
+"eg": "Ei",
+"fi": "Fisch",
+"pe": "Erdnüsse",
+"so": "Soja",
+"mi": "Milch",
+"nu": "Schalenfrüchte",
+"ce": "Sellerie",
+"mu": "Senf",
+"se": "Sesam",
+"lu": "Lupinen",
+"su": "Sulfite",
+"mo": "Weichtiere"
+}
 }
 }
