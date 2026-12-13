@@ -1,62 +1,157 @@
 {
-"ui":{"title":"Menu","choose":"Choose your language","drinks":"Drinks","food":"Food","vegan":"vegan","vegan_av":"vegan option available","allergy":"Questions about allergens? Please ask our staff.","change":"Language"},
-"sec":{"fritz":"Fritz soft drinks","nectar":"Nectar","water":"Water","fresh":"Fresh & Homemade","smoothies":"Smoothies","coffee":"Coffee","tea":"Tea","aperitif":"Aperitif","beer":"Beer","wine":"Wine","longdrinks":"Long drinks","starters":"Starters","mains":"Main courses","vegan":"Vegan","kids":"Kids menu","desserts":"Desserts"},
-"n":{"nectar":"Mango / Passion fruit / Apple","f17":"The Variety of Vietnam","f22":"Kids menu"},
-"d":{
-"fritz":"Cola / Cola sugar-free / Lemon / Orange / MischMasch (cola-orange) / Rhubarb spritzer",
-"nectar":"also available as a spritzer",
-"water":"still or sparkling",
-"da_chanh":"Homemade lemonade with cane sugar, mint, soda and lime juice",
-"green_tea":"Green tea lemonade with ginger, cane sugar and lime juice",
-"cor_mule":"Coriander, ginger beer, ginger and lime juice",
-"red_sens":"Raspberries, basil seeds, mint, cane sugar, lemongrass tea and lime juice",
-"gold_buddha":"Mango and coconut milk",
-"gmv":"Cucumber, ginger and lime juice",
-"cp_den":"Black Vietnamese coffee",
-"cp_sua":"Vietnamese coffee with sweet condensed milk",
-"cp_sua_da":"Vietnamese coffee with sweet condensed milk on ice",
-"tra_gung":"Fresh ginger & honey",
-"tra_sen":"Vietnamese green tea",
-"tra_xa":"Lemongrass tea",
-"tra_chanh_xa":"Fresh ginger, mint, lemongrass and lime juice",
-"tra_ky_tu":"Goji berries, mint and lime juice",
-"tra_hue":"King's tea from Hue with herbs and blossoms",
-"tra_hoa_hong":"Rose petals and licorice",
-"delight":"Belsazar vermouth, tonic and lime juice",
-"tiger":"on tap",
-"erdinger":"alcohol-free wheat beer",
-"tannen":"alcohol-free pilsner",
-"riesling":"Fine fruity acidity, subtle sweetness, off-dry",
-"sauvignon":"Elderflower, grapefruit, moderate acidity, dry",
-"rose":"Light rosé, moderate acidity, dry",
-"rouge":"Red fruits, rosemary, smooth, dry",
-"cyc_mule":"Vietnamese Saigon Baigur premium gin, coriander, ginger beer, ginger and lime juice",
-"hanoi_mule":"Rice vodka, ginger beer, ginger and lime juice",
-"dragon":"Vietnamese Saigon Baigur premium gin, tonic, thyme and lime juice",
-"rhabarber":"Licor 43, Fritz rhubarb spritzer and lime juice",
-"nep_moi":"Rice schnapps",
-"f1":"Summer rolls filled with shrimps, lettuce, Vietnamese herbs and rice noodles, served with fish vinaigrette \"Nuoc Mam\"",
-"f2":"Steamed dumplings filled with shrimps",
-"f3":"Tender tofu in crispy green rice flakes, served with raspberry-chili dip",
-"f4":"Shrimps in crispy green rice flakes, served with homemade tamarind sauce",
-"f5":"Fried dumplings filled with pork and vegetables, served with homemade mango sauce",
-"f6":"Mango salad with grilled beef, fresh Vietnamese herbs, fish vinaigrette & peanuts",
-"f7":"Traditional rice noodle soup with fresh herbs (beef, chicken, tofu)",
-"f8":"Fried rice noodles with beef, pak choi and fish vinaigrette \"Nuoc Mam\", side salad",
-"f9":"Fresh rice noodle salad with homemade spring rolls in fish vinaigrette \"Nuoc Mam\", topped with peanuts",
-"f10":"Homemade beef patty, mango, coriander, in a steamed bao bun with Vietnamese mayonnaise, served with sweet potato fries and kimchi à la Mama Le",
-"f11":"Baked chicken marinated in lime leaves and turmeric, fresh vegetables, homemade sauce and jasmine rice",
-"f12":"Vietnamese curry with chicken, coconut milk, sweet potatoes, Hokkaido pumpkin, fresh vegetables, served with jasmine rice",
-"f13":"Traditionally marinated pork in homemade hoisin sauce with fresh vegetables, served with jasmine rice",
-"f14":"Traditionally marinated grilled pork belly, homemade spring rolls and beef in pepper leaves, served with salad, rice noodles, fresh herbs and fish vinaigrette \"Nuoc Mam\"",
-"f15":"Grilled salmon fillet on sugar snap peas, carrots, ginger & garlic, refined with caramelized soy sauce, served with jasmine rice",
-"f16":"Crispy baked vegan duck with crunchy vegetables, udon wheat noodles and homemade hoisin sauce",
-"f17":"Surprise platter – five small bowls with selected specialties of Vietnamese cuisine, plus rice",
-"f18":"Spicy marinated organic seitan with galangal-chili marinade, bean sprouts, seaweed salad, sweet potatoes, Vietnamese coleslaw and vegan lemon \"prawn\", served with jasmine rice",
-"f19":"Crispy lemon \"shrimps\" (vegan) with seaweed salad, edamame, cucumber, sesame, avocado, Hokkaido pumpkin, served with jasmine rice",
-"f20":"Marinated vegan chicken on sugar snap peas with fresh vegetables and a chili marinade, served with jasmine rice, mildly spicy",
-"f21":"Marinated vegan beef with garlic, zucchini strips, pickled radish, bean sprouts in chili marinade & kimchi à la Mama, served with jasmine rice, mildly spicy",
-"f22":"0.2l drink, egg fried rice with child-friendly vegetables (carrots and peas) and chicken, fortune cookie",
-"f23":"Sesame balls filled with red beans",
-"f24":"Banana wrapped in sticky rice, coconut milk and peanuts"
-}}
+"ui": {
+"title": "Menu",
+"choose": "Choose your language",
+"drinks": "Drinks",
+"food": "Food",
+"vegan": "vegan",
+"vegan_av": "vegan option available",
+"allergy": "Questions about allergens? Please ask our staff.",
+"change": "Language"
+},
+"sec": {
+"fritz": "Fritz soft drinks",
+"nectar": "Nectar",
+"water": "Water",
+"fresh": "Fresh & Homemade",
+"smoothies": "Smoothies",
+"coffee": "Coffee",
+"tea": "Tea",
+"aperitif": "Aperitif",
+"beer": "Beer",
+"wine": "Wine",
+"longdrinks": "Long drinks",
+"starters": "Starters",
+"mains": "Main courses",
+"vegan": "Vegan",
+"kids": "Kids menu",
+"desserts": "Desserts"
+},
+"n": {
+"nectar": "Mango / Passion fruit / Apple",
+"f17": "The Variety of Vietnam",
+"f22": "Kids menu"
+},
+"d": {
+"fritz": "Cola / Cola sugar-free / Lemon / Orange / MischMasch (cola-orange) / Rhubarb spritzer",
+"nectar": "also available as a spritzer",
+"water": "still or sparkling",
+"da_chanh": "Homemade lemonade with cane sugar, mint, soda and lime juice",
+"green_tea": "Green tea lemonade with ginger, cane sugar and lime juice",
+"cor_mule": "Coriander, ginger beer, ginger and lime juice",
+"red_sens": "Raspberries, basil seeds, mint, cane sugar, lemongrass tea and lime juice",
+"gold_buddha": "Mango and coconut milk",
+"gmv": "Cucumber, ginger and lime juice",
+"cp_den": "Black Vietnamese coffee",
+"cp_sua": "Vietnamese coffee with sweet condensed milk",
+"cp_sua_da": "Vietnamese coffee with sweet condensed milk on ice",
+"tra_gung": "Fresh ginger & honey",
+"tra_sen": "Vietnamese green tea",
+"tra_xa": "Lemongrass tea",
+"tra_chanh_xa": "Fresh ginger, mint, lemongrass and lime juice",
+"tra_ky_tu": "Goji berries, mint and lime juice",
+"tra_hue": "King's tea from Hue with herbs and blossoms",
+"tra_hoa_hong": "Rose petals and licorice",
+"delight": "Belsazar vermouth, tonic and lime juice",
+"tiger": "on tap",
+"erdinger": "alcohol-free wheat beer",
+"tannen": "alcohol-free pilsner",
+"riesling": "Fine fruity acidity, subtle sweetness, off-dry",
+"sauvignon": "Elderflower, grapefruit, moderate acidity, dry",
+"rose": "Light rosé, moderate acidity, dry",
+"rouge": "Red fruits, rosemary, smooth, dry",
+"cyc_mule": "Vietnamese Saigon Baigur premium gin, coriander, ginger beer, ginger and lime juice",
+"hanoi_mule": "Rice vodka, ginger beer, ginger and lime juice",
+"dragon": "Vietnamese Saigon Baigur premium gin, tonic, thyme and lime juice",
+"rhabarber": "Licor 43, Fritz rhubarb spritzer and lime juice",
+"nep_moi": "Rice schnapps",
+"f1": "Summer rolls filled with shrimps, lettuce, Vietnamese herbs and rice noodles, served with fish vinaigrette \"Nuoc Mam\"",
+"f2": "Steamed dumplings filled with shrimps",
+"f3": "Tender tofu in crispy green rice flakes, served with raspberry-chili dip",
+"f4": "Shrimps in crispy green rice flakes, served with homemade tamarind sauce",
+"f5": "Fried dumplings filled with pork and vegetables, served with homemade mango sauce",
+"f6": "Mango salad with grilled beef, fresh Vietnamese herbs, fish vinaigrette & peanuts",
+"f7": "Traditional rice noodle soup with fresh herbs (beef, chicken, tofu)",
+"f8": "Fried rice noodles with beef, pak choi and fish vinaigrette \"Nuoc Mam\", side salad",
+"f9": "Fresh rice noodle salad with homemade spring rolls in fish vinaigrette \"Nuoc Mam\", topped with peanuts",
+"f10": "Homemade beef patty, mango, coriander, in a steamed bao bun with Vietnamese mayonnaise, served with sweet potato fries and kimchi à la Mama Le",
+"f11": "Baked chicken marinated in lime leaves and turmeric, fresh vegetables, homemade sauce and jasmine rice",
+"f12": "Vietnamese curry with chicken, coconut milk, sweet potatoes, Hokkaido pumpkin, fresh vegetables, served with jasmine rice",
+"f13": "Traditionally marinated pork in homemade hoisin sauce with fresh vegetables, served with jasmine rice",
+"f14": "Traditionally marinated grilled pork belly, homemade spring rolls and beef in pepper leaves, served with salad, rice noodles, fresh herbs and fish vinaigrette \"Nuoc Mam\"",
+"f15": "Grilled salmon fillet on sugar snap peas, carrots, ginger & garlic, refined with caramelized soy sauce, served with jasmine rice",
+"f16": "Crispy baked vegan duck with crunchy vegetables, udon wheat noodles and homemade hoisin sauce",
+"f17": "Surprise platter – five small bowls with selected specialties of Vietnamese cuisine, plus rice",
+"f18": "Spicy marinated organic seitan with galangal-chili marinade, bean sprouts, seaweed salad, sweet potatoes, Vietnamese coleslaw and vegan lemon \"prawn\", served with jasmine rice",
+"f19": "Crispy lemon \"shrimps\" (vegan) with seaweed salad, edamame, cucumber, sesame, avocado, Hokkaido pumpkin, served with jasmine rice",
+"f20": "Marinated vegan chicken on sugar snap peas with fresh vegetables and a chili marinade, served with jasmine rice, mildly spicy",
+"f21": "Marinated vegan beef with garlic, zucchini strips, pickled radish, bean sprouts in chili marinade & kimchi à la Mama, served with jasmine rice, mildly spicy",
+"f22": "0.2l drink, egg fried rice with child-friendly vegetables (carrots and peas) and chicken, fortune cookie",
+"f23": "Sesame balls filled with red beans",
+"f24": "Banana wrapped in sticky rice, coconut milk and peanuts"
+},
+"nav": {
+"menu": "Menu",
+"sights": "Potsdam",
+"thanks": "Thank you"
+},
+"sights": {
+"h": "Top 10 in Potsdam",
+"t": "Our tips for your stay – with directions from our restaurant.",
+"route": "Directions",
+"items": {
+"s1": [
+"Sanssouci Palace & Park",
+"Frederick the Great's summer palace with vineyard terraces and a vast park – a UNESCO World Heritage Site."
+],
+"s2": [
+"New Palace (Neues Palais)",
+"A magnificent baroque palace at the western end of Sanssouci Park."
+],
+"s3": [
+"Cecilienhof Palace & New Garden",
+"Venue of the 1945 Potsdam Conference, set in a park by the Heiliger See lake."
+],
+"s4": [
+"Dutch Quarter",
+"18th-century red-brick houses with cafés, galleries and small shops."
+],
+"s5": [
+"Old Market Square & Museum Barberini",
+"Historic square with St. Nicholas' Church and the Museum Barberini, known for Impressionism."
+],
+"s6": [
+"Brandenburg Gate & Brandenburger Straße",
+"Potsdam's city gate – older than Berlin's – and the popular pedestrian street behind it."
+],
+"s7": [
+"Filmpark Babelsberg",
+"Theme park next to the historic Babelsberg film studio, with film sets and stunt shows."
+],
+"s8": [
+"Alexandrowka Russian Colony",
+"Russian-style wooden houses from 1826 – a UNESCO World Heritage Site."
+],
+"s9": [
+"Glienicke Bridge",
+"The \"Bridge of Spies\", where agents were exchanged during the Cold War."
+],
+"s10": [
+"Babelsberg Park & Palace",
+"A neo-Gothic palace in a hilly park right on the Havel river."
+]
+}
+},
+"thanks": {
+"h": "Thank you for visiting us!",
+"google_h": "Did you enjoy your meal?",
+"google_t": "We'd be really happy about a short Google review. It helps our small family restaurant – and helps other guests find us.",
+"google_btn": "Write a review",
+"tip_h": "A word on tipping",
+"tip_t": "Tipping is of course voluntary – and always makes our team very happy. In case you're wondering what's usual in Germany, here's a little guide:",
+"t0": "Not satisfied",
+"t1": "It was okay",
+"t2": "Very satisfied",
+"bye": "Thank you for your visit – see you soon!"
+}
+}

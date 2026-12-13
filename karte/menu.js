@@ -99,3 +99,19 @@ window.LANGS = [
  {code:"tr", name:"Türkçe", sub:"Turkish"},
  {code:"vi", name:"Tiếng Việt", sub:"Vietnamese"}
 ];
+
+// Potsdam Top 10 – Ziel für Google-Maps-Route ab Le's Cyclo (w = zu Fuß, t = ÖPNV)
+window.ORIGIN = "Le's Cyclo, Lindenstraße 4, 14467 Potsdam";
+window.REVIEW_URL = "https://search.google.com/local/writereview?placeid=ChIJ77GGrNH1qEcRztpHAnQtwj4";
+window.SIGHTS = [
+ {id:"s1", icon:"🏰", dest:"Schloss Sanssouci, Potsdam", mode:"walking"},
+ {id:"s2", icon:"👑", dest:"Neues Palais, Potsdam", mode:"transit"},
+ {id:"s3", icon:"🕊️", dest:"Schloss Cecilienhof, Potsdam", mode:"transit"},
+ {id:"s4", icon:"🧱", dest:"Holländisches Viertel, Potsdam", mode:"walking"},
+ {id:"s5", icon:"🖼️", dest:"Museum Barberini, Potsdam", mode:"walking"},
+ {id:"s6", icon:"🚪", dest:"Brandenburger Tor, Potsdam", mode:"walking"},
+ {id:"s7", icon:"🎬", dest:"Filmpark Babelsberg, Potsdam", mode:"transit"},
+ {id:"s8", icon:"🪵", dest:"Russische Kolonie Alexandrowka, Potsdam", mode:"walking"},
+ {id:"s9", icon:"🌉", dest:"Glienicker Brücke, Potsdam", mode:"transit"},
+ {id:"s10", icon:"🌳", dest:"Schloss Babelsberg, Potsdam", mode:"transit"}
+];

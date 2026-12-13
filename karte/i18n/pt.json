@@ -1,62 +1,157 @@
 {
-"ui":{"title":"Cardápio","choose":"Escolha o seu idioma","drinks":"Bebidas","food":"Pratos","vegan":"vegano","vegan_av":"disponível em versão vegana","allergy":"Dúvidas sobre alergénios? Fale com a nossa equipa.","change":"Idioma"},
-"sec":{"fritz":"Refrigerantes Fritz","nectar":"Néctar","water":"Água","fresh":"Fresco & caseiro","smoothies":"Smoothies","coffee":"Café","tea":"Chá","aperitif":"Aperitivo","beer":"Cerveja","wine":"Vinho","longdrinks":"Long drinks","starters":"Entradas","mains":"Pratos principais","vegan":"Vegano","kids":"Menu infantil","desserts":"Sobremesas"},
-"n":{"nectar":"Manga / Maracujá / Maçã","f17":"A diversidade do Vietname","f22":"Menu infantil"},
-"d":{
-"fritz":"Cola / Cola sem açúcar / Limão / Laranja / MischMasch (cola-laranja) / Ruibarbo com gás",
-"nectar":"também disponível com água com gás",
-"water":"sem gás ou com gás",
-"da_chanh":"Limonada caseira com sumo de lima espremido na hora, açúcar de cana, hortelã e soda",
-"green_tea":"Chá verde acabado de fazer com gelo, gengibre, açúcar de cana e sumo de lima",
-"cor_mule":"Coentros, ginger beer, sumo de lima espremido na hora e gengibre",
-"red_sens":"Framboesas geladas, sementes de manjericão, sumo de lima, hortelã, açúcar de cana e chá de capim-limão biológico",
-"gold_buddha":"Manga e leite de coco",
-"gmv":"Pepino, gengibre e sumo de lima espremido na hora",
-"cp_den":"Café vietnamita simples",
-"cp_sua":"Café vietnamita com leite condensado",
-"cp_sua_da":"Café vietnamita com leite condensado e gelo",
-"tra_gung":"Gengibre fresco e mel",
-"tra_sen":"Chá verde vietnamita",
-"tra_xa":"Chá de capim-limão biológico",
-"tra_chanh_xa":"Gengibre fresco, sumo de lima, hortelã e chá de capim-limão biológico",
-"tra_ky_tu":"Bagas de goji biológicas, sumo de lima, hortelã",
-"tra_hue":"Chá imperial de Hue com ervas e flores",
-"tra_hoa_hong":"Pétalas de rosa biológicas e alcaçuz",
-"delight":"Vermute Belsazar, água tónica e sumo de lima espremido na hora",
-"tiger":"de pressão",
-"erdinger":"cerveja de trigo sem álcool",
-"tannen":"pilsner sem álcool",
-"riesling":"Acidez frutada fina, doçura subtil, meio-seco",
-"sauvignon":"Flor de sabugueiro, toranja, acidez moderada, seco",
-"rose":"Rosé claro, acidez moderada, seco",
-"rouge":"Frutos vermelhos, alecrim, suave, seco",
-"cyc_mule":"Gin premium vietnamita Saigon Baigur, coentros, sumo de lima, ginger beer e gengibre",
-"hanoi_mule":"Vodka de arroz, sumo de lima, ginger beer e gengibre",
-"dragon":"Gin premium vietnamita Saigon Baigur, tomilho, água tónica e sumo de lima",
-"rhabarber":"Licor 43, Fritz de ruibarbo com gás e sumo de lima espremido na hora",
-"nep_moi":"Aguardente de arroz",
-"f1":"Rolinhos frescos recheados com camarão, alface, ervas vietnamitas e massa de arroz, com molho de peixe «Nuoc Mam»",
-"f2":"Pastéis cozidos a vapor recheados com camarão",
-"f3":"Tofu macio envolvido em flocos crocantes de arroz verde, com molho de framboesa e malagueta",
-"f4":"Camarão envolvido em flocos crocantes de arroz verde, com molho caseiro de tamarindo",
-"f5":"Pastéis fritos recheados com carne de porco e legumes, com molho caseiro de manga",
-"f6":"Salada de manga com carne de vaca grelhada, ervas vietnamitas frescas, molho de peixe e amendoins",
-"f7":"Sopa tradicional de massa de arroz com ervas frescas (vaca, frango ou tofu)",
-"f8":"Massa de arroz salteada com carne de vaca, pak choi e molho de peixe «Nuoc Mam», com salada",
-"f9":"Salada de massa de arroz com crepes chineses caseiros em molho de peixe «Nuoc Mam», com amendoins",
-"f10":"Hambúrguer caseiro de vaca com manga e coentros em pão bao a vapor com maionese vietnamita, com batata-doce frita e kimchi à moda da Mamã Le",
-"f11":"Frango no forno marinado em folhas de lima e açafrão-da-terra, legumes frescos, molho caseiro e arroz jasmim",
-"f12":"Caril vietnamita de frango com leite de coco, batata-doce, abóbora Hokkaido e legumes frescos, com arroz jasmim",
-"f13":"Carne de porco marinada à moda tradicional em molho hoisin caseiro, com legumes frescos e arroz jasmim",
-"f14":"Entremeada de porco marinada e grelhada, crepes chineses caseiros e carne de vaca em folha de betel, com salada, massa de arroz, ervas frescas e molho de peixe «Nuoc Mam»",
-"f15":"Filete de salmão grelhado sobre ervilhas tortas, cenoura, gengibre e alho, com molho de soja caramelizado e arroz jasmim",
-"f16":"Pato vegano estaladiço no forno com legumes crocantes, massa udon de trigo e molho hoisin caseiro",
-"f17":"Prato surpresa: cinco pequenas taças com especialidades selecionadas da cozinha vietnamita, com arroz",
-"f18":"Seitan biológico marinado em galanga e malagueta, rebentos de soja, salada de algas, batata-doce, coleslaw vietnamita e «camarão» vegano de limão, com arroz jasmim",
-"f19":"«Camarões» veganos fritos de limão com salada de algas, edamame, pepino, sésamo, abacate e abóbora Hokkaido, com arroz jasmim",
-"f20":"Frango vegano marinado sobre ervilhas tortas com legumes frescos e marinada de malagueta, com arroz jasmim, ligeiramente picante",
-"f21":"Carne de vaca vegana marinada com alho, courgette, rabanete em conserva, rebentos de soja picantes e kimchi da Mamã, com arroz jasmim, ligeiramente picante",
-"f22":"Bebida de 0,2 l, arroz frito com ovo, legumes para crianças (cenoura e ervilhas) e frango, biscoito da sorte",
-"f23":"Bolinhas de sésamo recheadas com feijão vermelho",
-"f24":"Banana envolvida em arroz glutinoso, com leite de coco e amendoins"
-}}
+"ui": {
+"title": "Cardápio",
+"choose": "Escolha o seu idioma",
+"drinks": "Bebidas",
+"food": "Pratos",
+"vegan": "vegano",
+"vegan_av": "disponível em versão vegana",
+"allergy": "Dúvidas sobre alergénios? Fale com a nossa equipa.",
+"change": "Idioma"
+},
+"sec": {
+"fritz": "Refrigerantes Fritz",
+"nectar": "Néctar",
+"water": "Água",
+"fresh": "Fresco & caseiro",
+"smoothies": "Smoothies",
+"coffee": "Café",
+"tea": "Chá",
+"aperitif": "Aperitivo",
+"beer": "Cerveja",
+"wine": "Vinho",
+"longdrinks": "Long drinks",
+"starters": "Entradas",
+"mains": "Pratos principais",
+"vegan": "Vegano",
+"kids": "Menu infantil",
+"desserts": "Sobremesas"
+},
+"n": {
+"nectar": "Manga / Maracujá / Maçã",
+"f17": "A diversidade do Vietname",
+"f22": "Menu infantil"
+},
+"d": {
+"fritz": "Cola / Cola sem açúcar / Limão / Laranja / MischMasch (cola-laranja) / Ruibarbo com gás",
+"nectar": "também disponível com água com gás",
+"water": "sem gás ou com gás",
+"da_chanh": "Limonada caseira com sumo de lima espremido na hora, açúcar de cana, hortelã e soda",
+"green_tea": "Chá verde acabado de fazer com gelo, gengibre, açúcar de cana e sumo de lima",
+"cor_mule": "Coentros, ginger beer, sumo de lima espremido na hora e gengibre",
+"red_sens": "Framboesas geladas, sementes de manjericão, sumo de lima, hortelã, açúcar de cana e chá de capim-limão biológico",
+"gold_buddha": "Manga e leite de coco",
+"gmv": "Pepino, gengibre e sumo de lima espremido na hora",
+"cp_den": "Café vietnamita simples",
+"cp_sua": "Café vietnamita com leite condensado",
+"cp_sua_da": "Café vietnamita com leite condensado e gelo",
+"tra_gung": "Gengibre fresco e mel",
+"tra_sen": "Chá verde vietnamita",
+"tra_xa": "Chá de capim-limão biológico",
+"tra_chanh_xa": "Gengibre fresco, sumo de lima, hortelã e chá de capim-limão biológico",
+"tra_ky_tu": "Bagas de goji biológicas, sumo de lima, hortelã",
+"tra_hue": "Chá imperial de Hue com ervas e flores",
+"tra_hoa_hong": "Pétalas de rosa biológicas e alcaçuz",
+"delight": "Vermute Belsazar, água tónica e sumo de lima espremido na hora",
+"tiger": "de pressão",
+"erdinger": "cerveja de trigo sem álcool",
+"tannen": "pilsner sem álcool",
+"riesling": "Acidez frutada fina, doçura subtil, meio-seco",
+"sauvignon": "Flor de sabugueiro, toranja, acidez moderada, seco",
+"rose": "Rosé claro, acidez moderada, seco",
+"rouge": "Frutos vermelhos, alecrim, suave, seco",
+"cyc_mule": "Gin premium vietnamita Saigon Baigur, coentros, sumo de lima, ginger beer e gengibre",
+"hanoi_mule": "Vodka de arroz, sumo de lima, ginger beer e gengibre",
+"dragon": "Gin premium vietnamita Saigon Baigur, tomilho, água tónica e sumo de lima",
+"rhabarber": "Licor 43, Fritz de ruibarbo com gás e sumo de lima espremido na hora",
+"nep_moi": "Aguardente de arroz",
+"f1": "Rolinhos frescos recheados com camarão, alface, ervas vietnamitas e massa de arroz, com molho de peixe «Nuoc Mam»",
+"f2": "Pastéis cozidos a vapor recheados com camarão",
+"f3": "Tofu macio envolvido em flocos crocantes de arroz verde, com molho de framboesa e malagueta",
+"f4": "Camarão envolvido em flocos crocantes de arroz verde, com molho caseiro de tamarindo",
+"f5": "Pastéis fritos recheados com carne de porco e legumes, com molho caseiro de manga",
+"f6": "Salada de manga com carne de vaca grelhada, ervas vietnamitas frescas, molho de peixe e amendoins",
+"f7": "Sopa tradicional de massa de arroz com ervas frescas (vaca, frango ou tofu)",
+"f8": "Massa de arroz salteada com carne de vaca, pak choi e molho de peixe «Nuoc Mam», com salada",
+"f9": "Salada de massa de arroz com crepes chineses caseiros em molho de peixe «Nuoc Mam», com amendoins",
+"f10": "Hambúrguer caseiro de vaca com manga e coentros em pão bao a vapor com maionese vietnamita, com batata-doce frita e kimchi à moda da Mamã Le",
+"f11": "Frango no forno marinado em folhas de lima e açafrão-da-terra, legumes frescos, molho caseiro e arroz jasmim",
+"f12": "Caril vietnamita de frango com leite de coco, batata-doce, abóbora Hokkaido e legumes frescos, com arroz jasmim",
+"f13": "Carne de porco marinada à moda tradicional em molho hoisin caseiro, com legumes frescos e arroz jasmim",
+"f14": "Entremeada de porco marinada e grelhada, crepes chineses caseiros e carne de vaca em folha de betel, com salada, massa de arroz, ervas frescas e molho de peixe «Nuoc Mam»",
+"f15": "Filete de salmão grelhado sobre ervilhas tortas, cenoura, gengibre e alho, com molho de soja caramelizado e arroz jasmim",
+"f16": "Pato vegano estaladiço no forno com legumes crocantes, massa udon de trigo e molho hoisin caseiro",
+"f17": "Prato surpresa: cinco pequenas taças com especialidades selecionadas da cozinha vietnamita, com arroz",
+"f18": "Seitan biológico marinado em galanga e malagueta, rebentos de soja, salada de algas, batata-doce, coleslaw vietnamita e «camarão» vegano de limão, com arroz jasmim",
+"f19": "«Camarões» veganos fritos de limão com salada de algas, edamame, pepino, sésamo, abacate e abóbora Hokkaido, com arroz jasmim",
+"f20": "Frango vegano marinado sobre ervilhas tortas com legumes frescos e marinada de malagueta, com arroz jasmim, ligeiramente picante",
+"f21": "Carne de vaca vegana marinada com alho, courgette, rabanete em conserva, rebentos de soja picantes e kimchi da Mamã, com arroz jasmim, ligeiramente picante",
+"f22": "Bebida de 0,2 l, arroz frito com ovo, legumes para crianças (cenoura e ervilhas) e frango, biscoito da sorte",
+"f23": "Bolinhas de sésamo recheadas com feijão vermelho",
+"f24": "Banana envolvida em arroz glutinoso, com leite de coco e amendoins"
+},
+"nav": {
+"menu": "Cardápio",
+"sights": "Potsdam",
+"thanks": "Obrigado"
+},
+"sights": {
+"h": "Top 10 em Potsdam",
+"t": "As nossas sugestões para a sua visita – com o caminho desde o nosso restaurante.",
+"route": "Como chegar",
+"items": {
+"s1": [
+"Palácio e Parque de Sanssouci",
+"O palácio de verão de Frederico, o Grande, com socalcos de vinha e um enorme parque – Património Mundial da UNESCO."
+],
+"s2": [
+"Palácio Novo (Neues Palais)",
+"Magnífico palácio barroco no extremo oeste do parque de Sanssouci."
+],
+"s3": [
+"Palácio de Cecilienhof e Jardim Novo",
+"Local da Conferência de Potsdam de 1945, num parque junto ao lago Heiliger See."
+],
+"s4": [
+"Bairro Holandês",
+"Casas de tijolo vermelho do século XVIII com cafés, galerias e pequenas lojas."
+],
+"s5": [
+"Praça do Mercado Velho e Museu Barberini",
+"Praça histórica com a igreja de São Nicolau e o Museu Barberini, conhecido pelo impressionismo."
+],
+"s6": [
+"Porta de Brandemburgo e Brandenburger Straße",
+"A porta da cidade – mais antiga do que a de Berlim – e a animada rua pedonal atrás dela."
+],
+"s7": [
+"Filmpark Babelsberg",
+"Parque temático junto aos históricos estúdios de cinema de Babelsberg, com cenários e espetáculos de duplos."
+],
+"s8": [
+"Colónia russa Alexandrowka",
+"Casas de madeira em estilo russo de 1826 – Património Mundial da UNESCO."
+],
+"s9": [
+"Ponte de Glienicke",
+"A «Ponte dos Espiões», onde se trocavam agentes durante a Guerra Fria."
+],
+"s10": [
+"Parque e Palácio de Babelsberg",
+"Palácio neogótico num parque com colinas junto ao rio Havel."
+]
+}
+},
+"thanks": {
+"h": "Obrigado pela sua visita!",
+"google_h": "Gostou da refeição?",
+"google_t": "Ficaríamos muito contentes com uma pequena avaliação no Google. Ajuda muito o nosso pequeno restaurante familiar – e ajuda outros clientes a encontrar-nos.",
+"google_btn": "Escrever avaliação",
+"tip_h": "Sobre a gorjeta",
+"tip_t": "A gorjeta é, claro, voluntária – e deixa sempre a nossa equipa muito feliz. Caso se pergunte o que é habitual na Alemanha, aqui fica uma pequena orientação:",
+"t0": "Não satisfeito",
+"t1": "Foi razoável",
+"t2": "Muito satisfeito",
+"bye": "Obrigado pela visita – até breve!"
+}
+}

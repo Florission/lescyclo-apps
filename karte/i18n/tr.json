@@ -1,62 +1,157 @@
 {
-"ui":{"title":"Menü","choose":"Dilinizi seçin","drinks":"İçecekler","food":"Yemekler","vegan":"vegan","vegan_av":"vegan seçeneği mevcut","allergy":"Alerjenlerle ilgili sorularınız mı var? Lütfen personelimize danışın.","change":"Dil"},
-"sec":{"fritz":"Fritz gazlı içecekler","nectar":"Nektar","water":"Su","fresh":"Taze & ev yapımı","smoothies":"Smoothie","coffee":"Kahve","tea":"Çay","aperitif":"Aperitif","beer":"Bira","wine":"Şarap","longdrinks":"Long drinkler","starters":"Başlangıçlar","mains":"Ana yemekler","vegan":"Vegan","kids":"Çocuk menüsü","desserts":"Tatlılar"},
-"n":{"nectar":"Mango / Çarkıfelek meyvesi / Elma","f17":"Vietnam'ın Çeşitliliği","f22":"Çocuk menüsü"},
-"d":{
-"fritz":"Kola / Şekersiz kola / Limon / Portakal / MischMasch (kola-portakal) / Ravent gazozu",
-"nectar":"sodalı olarak da mevcut",
-"water":"sade veya maden suyu",
-"da_chanh":"Taze sıkılmış misket limonu suyu, kamış şekeri, nane ve soda ile ev yapımı limonata",
-"green_tea":"Buz üzerinde taze demlenmiş yeşil çay, zencefil dilimi, kamış şekeri ve taze misket limonu suyu",
-"cor_mule":"Kişniş, zencefilli bira (gingerbeer), taze misket limonu suyu ve zencefil dilimi",
-"red_sens":"Dondurulmuş ahududu, fesleğen tohumu, misket limonu suyu, nane, kamış şekeri ve organik limon otu çayı",
-"gold_buddha":"Mango ve hindistan cevizi sütü",
-"gmv":"Salatalık, zencefil ve taze misket limonu suyu",
-"cp_den":"Sade Vietnam kahvesi",
-"cp_sua":"Şekerli yoğunlaştırılmış sütlü Vietnam kahvesi",
-"cp_sua_da":"Şekerli yoğunlaştırılmış sütlü buzlu Vietnam kahvesi",
-"tra_gung":"Taze zencefil ve bal",
-"tra_sen":"Vietnam yeşil çayı",
-"tra_xa":"Organik limon otu çayı",
-"tra_chanh_xa":"Taze zencefil, misket limonu suyu, nane ve organik limon otu çayı",
-"tra_ky_tu":"Organik goji berry, misket limonu suyu, nane",
-"tra_hue":"Hue'den kraliyet çayı, çeşitli bitki ve çiçeklerle",
-"tra_hoa_hong":"Organik gül yaprakları ve meyan kökü",
-"delight":"Belsazar vermut, tonik ve taze misket limonu suyu",
-"tiger":"fıçı",
-"erdinger":"alkolsüz buğday birası",
-"tannen":"alkolsüz pilsner",
-"riesling":"İnce meyvemsi asidite, hafif tatlılık, yarı kuru",
-"sauvignon":"Mürver çiçeği, greyfurt, orta asidite, kuru",
-"rose":"Açık renkli roze, orta asidite, kuru",
-"rouge":"Kırmızı meyveler, biberiye, yumuşak, kuru",
-"cyc_mule":"Vietnam Saigon Baigur premium cin, kişniş, misket limonu suyu, zencefilli bira ve zencefil",
-"hanoi_mule":"Pirinç votkası, misket limonu suyu, zencefilli bira ve zencefil",
-"dragon":"Vietnam Saigon Baigur premium cin, kekik, tonik ve misket limonu suyu",
-"rhabarber":"Licor 43, Fritz ravent gazozu ve taze misket limonu suyu",
-"nep_moi":"Pirinç rakısı",
-"f1":"Karides, marul, Vietnam otları ve pirinç eriştesi dolgulu yaz ruloları, \"Nuoc Mam\" balık sosu ile",
-"f2":"Karides dolgulu buharda mantı",
-"f3":"Çıtır yeşil pirinç pullarıyla kaplı yumuşak tofu, ahududu-acı biber sosu ile",
-"f4":"Çıtır yeşil pirinç pullarıyla kaplı karides, ev yapımı demirhindi sosu ile",
-"f5":"Domuz eti ve sebze dolgulu kızarmış mantı, ev yapımı mango sosu ile",
-"f6":"Izgara dana eti, taze Vietnam otları, balık sosu ve yer fıstığı ile mango salatası",
-"f7":"Taze otlarla geleneksel pirinç eriştesi çorbası (dana, tavuk veya tofu)",
-"f8":"Dana eti, pak choi ve \"Nuoc Mam\" balık sosu ile sotelenmiş pirinç eriştesi, yanında salata",
-"f9":"Ev yapımı çıtır börekler ile pirinç eriştesi salatası, \"Nuoc Mam\" balık sosu, üzeri yer fıstıklı",
-"f10":"Buharda bao ekmeğinde ev yapımı dana köfte, mango, kişniş ve Vietnam mayonezi, tatlı patates kızartması ve Mama Le usulü kimchi ile",
-"f11":"Misket limonu yaprağı ve zerdeçalla marine edilmiş fırın tavuk, taze sebzeler, ev yapımı sos ve yasemin pirinci",
-"f12":"Hindistan cevizi sütü, tatlı patates, Hokkaido balkabağı ve taze sebzelerle Vietnam usulü tavuk köri, yasemin pirinci ile",
-"f13":"Ev yapımı hoisin sosunda geleneksel marine domuz eti, taze sebzeler ve yasemin pirinci ile",
-"f14":"Geleneksel marine ızgara domuz göğüs, ev yapımı çıtır börekler ve biber yaprağına sarılı dana eti; salata, pirinç eriştesi, taze otlar ve \"Nuoc Mam\" balık sosu ile",
-"f15":"Şeker bezelyesi, havuç, zencefil ve sarımsak üzerinde ızgara somon fileto, karamelize soya sosu ile, yasemin pirinci ile",
-"f16":"Çıtır fırınlanmış vegan ördek, çıtır sebzeler, udon buğday eriştesi ve ev yapımı hoisin sosu",
-"f17":"Sürpriz tabak – Vietnam mutfağından seçilmiş beş küçük kase, yanında pirinç",
-"f18":"Galangal-acı biber sosunda marine organik seitan, soya filizi, deniz yosunu salatası, tatlı patates, Vietnam lahana salatası ve vegan limonlu \"karides\", yasemin pirinci ile",
-"f19":"Kızarmış vegan limonlu \"karides\", deniz yosunu salatası, edamame, salatalık, susam, avokado, Hokkaido balkabağı, yasemin pirinci ile",
-"f20":"Şeker bezelyesi üzerinde marine vegan tavuk, taze sebzeler ve acı biber sosu, yasemin pirinci ile, hafif acılı",
-"f21":"Sarımsaklı marine vegan dana, kabak şeritleri, turşu turp, acı soslu soya filizi ve Mama usulü kimchi, yasemin pirinci ile, hafif acılı",
-"f22":"0,2 l içecek, çocuklara uygun sebzeler (havuç ve bezelye) ve tavuklu yumurtalı kızarmış pilav, şans kurabiyesi",
-"f23":"Kırmızı fasulye dolgulu susam topları",
-"f24":"Yapışkan pirince sarılı muz, hindistan cevizi sütü ve yer fıstığı ile"
-}}
+"ui": {
+"title": "Menü",
+"choose": "Dilinizi seçin",
+"drinks": "İçecekler",
+"food": "Yemekler",
+"vegan": "vegan",
+"vegan_av": "vegan seçeneği mevcut",
+"allergy": "Alerjenlerle ilgili sorularınız mı var? Lütfen personelimize danışın.",
+"change": "Dil"
+},
+"sec": {
+"fritz": "Fritz gazlı içecekler",
+"nectar": "Nektar",
+"water": "Su",
+"fresh": "Taze & ev yapımı",
+"smoothies": "Smoothie",
+"coffee": "Kahve",
+"tea": "Çay",
+"aperitif": "Aperitif",
+"beer": "Bira",
+"wine": "Şarap",
+"longdrinks": "Long drinkler",
+"starters": "Başlangıçlar",
+"mains": "Ana yemekler",
+"vegan": "Vegan",
+"kids": "Çocuk menüsü",
+"desserts": "Tatlılar"
+},
+"n": {
+"nectar": "Mango / Çarkıfelek meyvesi / Elma",
+"f17": "Vietnam'ın Çeşitliliği",
+"f22": "Çocuk menüsü"
+},
+"d": {
+"fritz": "Kola / Şekersiz kola / Limon / Portakal / MischMasch (kola-portakal) / Ravent gazozu",
+"nectar": "sodalı olarak da mevcut",
+"water": "sade veya maden suyu",
+"da_chanh": "Taze sıkılmış misket limonu suyu, kamış şekeri, nane ve soda ile ev yapımı limonata",
+"green_tea": "Buz üzerinde taze demlenmiş yeşil çay, zencefil dilimi, kamış şekeri ve taze misket limonu suyu",
+"cor_mule": "Kişniş, zencefilli bira (gingerbeer), taze misket limonu suyu ve zencefil dilimi",
+"red_sens": "Dondurulmuş ahududu, fesleğen tohumu, misket limonu suyu, nane, kamış şekeri ve organik limon otu çayı",
+"gold_buddha": "Mango ve hindistan cevizi sütü",
+"gmv": "Salatalık, zencefil ve taze misket limonu suyu",
+"cp_den": "Sade Vietnam kahvesi",
+"cp_sua": "Şekerli yoğunlaştırılmış sütlü Vietnam kahvesi",
+"cp_sua_da": "Şekerli yoğunlaştırılmış sütlü buzlu Vietnam kahvesi",
+"tra_gung": "Taze zencefil ve bal",
+"tra_sen": "Vietnam yeşil çayı",
+"tra_xa": "Organik limon otu çayı",
+"tra_chanh_xa": "Taze zencefil, misket limonu suyu, nane ve organik limon otu çayı",
+"tra_ky_tu": "Organik goji berry, misket limonu suyu, nane",
+"tra_hue": "Hue'den kraliyet çayı, çeşitli bitki ve çiçeklerle",
+"tra_hoa_hong": "Organik gül yaprakları ve meyan kökü",
+"delight": "Belsazar vermut, tonik ve taze misket limonu suyu",
+"tiger": "fıçı",
+"erdinger": "alkolsüz buğday birası",
+"tannen": "alkolsüz pilsner",
+"riesling": "İnce meyvemsi asidite, hafif tatlılık, yarı kuru",
+"sauvignon": "Mürver çiçeği, greyfurt, orta asidite, kuru",
+"rose": "Açık renkli roze, orta asidite, kuru",
+"rouge": "Kırmızı meyveler, biberiye, yumuşak, kuru",
+"cyc_mule": "Vietnam Saigon Baigur premium cin, kişniş, misket limonu suyu, zencefilli bira ve zencefil",
+"hanoi_mule": "Pirinç votkası, misket limonu suyu, zencefilli bira ve zencefil",
+"dragon": "Vietnam Saigon Baigur premium cin, kekik, tonik ve misket limonu suyu",
+"rhabarber": "Licor 43, Fritz ravent gazozu ve taze misket limonu suyu",
+"nep_moi": "Pirinç rakısı",
+"f1": "Karides, marul, Vietnam otları ve pirinç eriştesi dolgulu yaz ruloları, \"Nuoc Mam\" balık sosu ile",
+"f2": "Karides dolgulu buharda mantı",
+"f3": "Çıtır yeşil pirinç pullarıyla kaplı yumuşak tofu, ahududu-acı biber sosu ile",
+"f4": "Çıtır yeşil pirinç pullarıyla kaplı karides, ev yapımı demirhindi sosu ile",
+"f5": "Domuz eti ve sebze dolgulu kızarmış mantı, ev yapımı mango sosu ile",
+"f6": "Izgara dana eti, taze Vietnam otları, balık sosu ve yer fıstığı ile mango salatası",
+"f7": "Taze otlarla geleneksel pirinç eriştesi çorbası (dana, tavuk veya tofu)",
+"f8": "Dana eti, pak choi ve \"Nuoc Mam\" balık sosu ile sotelenmiş pirinç eriştesi, yanında salata",
+"f9": "Ev yapımı çıtır börekler ile pirinç eriştesi salatası, \"Nuoc Mam\" balık sosu, üzeri yer fıstıklı",
+"f10": "Buharda bao ekmeğinde ev yapımı dana köfte, mango, kişniş ve Vietnam mayonezi, tatlı patates kızartması ve Mama Le usulü kimchi ile",
+"f11": "Misket limonu yaprağı ve zerdeçalla marine edilmiş fırın tavuk, taze sebzeler, ev yapımı sos ve yasemin pirinci",
+"f12": "Hindistan cevizi sütü, tatlı patates, Hokkaido balkabağı ve taze sebzelerle Vietnam usulü tavuk köri, yasemin pirinci ile",
+"f13": "Ev yapımı hoisin sosunda geleneksel marine domuz eti, taze sebzeler ve yasemin pirinci ile",
+"f14": "Geleneksel marine ızgara domuz göğüs, ev yapımı çıtır börekler ve biber yaprağına sarılı dana eti; salata, pirinç eriştesi, taze otlar ve \"Nuoc Mam\" balık sosu ile",
+"f15": "Şeker bezelyesi, havuç, zencefil ve sarımsak üzerinde ızgara somon fileto, karamelize soya sosu ile, yasemin pirinci ile",
+"f16": "Çıtır fırınlanmış vegan ördek, çıtır sebzeler, udon buğday eriştesi ve ev yapımı hoisin sosu",
+"f17": "Sürpriz tabak – Vietnam mutfağından seçilmiş beş küçük kase, yanında pirinç",
+"f18": "Galangal-acı biber sosunda marine organik seitan, soya filizi, deniz yosunu salatası, tatlı patates, Vietnam lahana salatası ve vegan limonlu \"karides\", yasemin pirinci ile",
+"f19": "Kızarmış vegan limonlu \"karides\", deniz yosunu salatası, edamame, salatalık, susam, avokado, Hokkaido balkabağı, yasemin pirinci ile",
+"f20": "Şeker bezelyesi üzerinde marine vegan tavuk, taze sebzeler ve acı biber sosu, yasemin pirinci ile, hafif acılı",
+"f21": "Sarımsaklı marine vegan dana, kabak şeritleri, turşu turp, acı soslu soya filizi ve Mama usulü kimchi, yasemin pirinci ile, hafif acılı",
+"f22": "0,2 l içecek, çocuklara uygun sebzeler (havuç ve bezelye) ve tavuklu yumurtalı kızarmış pilav, şans kurabiyesi",
+"f23": "Kırmızı fasulye dolgulu susam topları",
+"f24": "Yapışkan pirince sarılı muz, hindistan cevizi sütü ve yer fıstığı ile"
+},
+"nav": {
+"menu": "Menü",
+"sights": "Potsdam",
+"thanks": "Teşekkürler"
+},
+"sights": {
+"h": "Potsdam'da ilk 10",
+"t": "Ziyaretiniz için önerilerimiz – restoranımızdan yol tarifiyle.",
+"route": "Yol tarifi",
+"items": {
+"s1": [
+"Sanssouci Sarayı ve Parkı",
+"Büyük Friedrich'in yazlık sarayı; bağ terasları ve geniş parkıyla UNESCO Dünya Mirası."
+],
+"s2": [
+"Yeni Saray (Neues Palais)",
+"Sanssouci Parkı'nın batı ucundaki görkemli barok saray."
+],
+"s3": [
+"Cecilienhof Sarayı ve Yeni Bahçe",
+"1945 Potsdam Konferansı'nın yapıldığı yer, Heiliger See gölü kıyısındaki parkta."
+],
+"s4": [
+"Hollanda Mahallesi",
+"Kafeler, galeriler ve küçük dükkânlarla dolu 18. yüzyıldan kalma kırmızı tuğla evler."
+],
+"s5": [
+"Eski Pazar Meydanı ve Barberini Müzesi",
+"Aziz Nikolaus Kilisesi ve izlenimcilik koleksiyonuyla tanınan Barberini Müzesi'nin bulunduğu tarihi meydan."
+],
+"s6": [
+"Brandenburg Kapısı ve Brandenburger Straße",
+"Berlin'dekinden daha eski olan şehir kapısı ve arkasındaki sevilen yaya caddesi."
+],
+"s7": [
+"Filmpark Babelsberg",
+"Köklü Babelsberg film stüdyosunun yanındaki tema parkı; film setleri ve dublör gösterileri."
+],
+"s8": [
+"Alexandrowka Rus Kolonisi",
+"1826'dan kalma Rus tarzı ahşap evler – UNESCO Dünya Mirası."
+],
+"s9": [
+"Glienicke Köprüsü",
+"Soğuk Savaş'ta ajanların takas edildiği \"Casuslar Köprüsü\"."
+],
+"s10": [
+"Babelsberg Parkı ve Sarayı",
+"Havel nehri kıyısında, tepelik bir parkta neogotik saray."
+]
+}
+},
+"thanks": {
+"h": "Bizi ziyaret ettiğiniz için teşekkürler!",
+"google_h": "Yemekleri beğendiniz mi?",
+"google_t": "Google'da kısa bir yorum bırakırsanız çok seviniriz. Küçük aile restoranımıza çok yardımcı olur – ve diğer misafirlerin bizi bulmasını sağlar.",
+"google_btn": "Yorum yaz",
+"tip_h": "Bahşiş hakkında",
+"tip_t": "Bahşiş elbette isteğe bağlıdır – ve ekibimizi her seferinde çok mutlu eder. Almanya'da genelde ne kadar verildiğini merak ediyorsanız, küçük bir rehber:",
+"t0": "Memnun kalmadım",
+"t1": "Fena değildi",
+"t2": "Çok memnun kaldım",
+"bye": "Ziyaretiniz için teşekkürler – yine bekleriz!"
+}
+}

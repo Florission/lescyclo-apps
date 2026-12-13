@@ -1,62 +1,157 @@
 {
-"ui":{"title":"Menu","choose":"Pilih bahasa Anda","drinks":"Minuman","food":"Makanan","vegan":"vegan","vegan_av":"tersedia versi vegan","allergy":"Ada pertanyaan tentang alergen? Silakan tanyakan kepada staf kami.","change":"Bahasa"},
-"sec":{"fritz":"Minuman ringan Fritz","nectar":"Jus buah","water":"Air mineral","fresh":"Segar & buatan sendiri","smoothies":"Smoothie","coffee":"Kopi","tea":"Teh","aperitif":"Aperitif","beer":"Bir","wine":"Anggur","longdrinks":"Long drink","starters":"Hidangan pembuka","mains":"Hidangan utama","vegan":"Vegan","kids":"Menu anak","desserts":"Hidangan penutup"},
-"n":{"nectar":"Mangga / Markisa / Apel","f17":"Ragam Vietnam","f22":"Menu anak"},
-"d":{
-"fritz":"Kola / Kola tanpa gula / Lemon / Jeruk / MischMasch (kola-jeruk) / Rhubarb soda",
-"nectar":"juga tersedia dicampur soda",
-"water":"tanpa soda atau bersoda",
-"da_chanh":"Limun buatan sendiri dengan perasan jeruk nipis segar, gula tebu, daun mint, soda",
-"green_tea":"Teh hijau seduh segar dengan es, irisan jahe, gula tebu dan perasan jeruk nipis",
-"cor_mule":"Ketumbar, ginger beer, perasan jeruk nipis segar dan irisan jahe",
-"red_sens":"Raspberry beku, biji selasih, perasan jeruk nipis, daun mint, gula tebu dan teh serai organik",
-"gold_buddha":"Mangga dan santan",
-"gmv":"Mentimun, jahe & perasan jeruk nipis segar",
-"cp_den":"Kopi hitam Vietnam",
-"cp_sua":"Kopi Vietnam dengan susu kental manis",
-"cp_sua_da":"Es kopi Vietnam dengan susu kental manis",
-"tra_gung":"Jahe segar & madu",
-"tra_sen":"Teh hijau Vietnam",
-"tra_xa":"Teh serai organik",
-"tra_chanh_xa":"Jahe segar, jeruk nipis, daun mint & teh serai organik",
-"tra_ky_tu":"Buah goji organik, jeruk nipis, daun mint",
-"tra_hue":"Teh kerajaan dari Hue dengan aneka rempah & bunga",
-"tra_hoa_hong":"Kelopak mawar organik & akar manis",
-"delight":"Vermouth Belsazar, tonic water, perasan jeruk nipis segar",
-"tiger":"bir tong (draft)",
-"erdinger":"bir gandum tanpa alkohol",
-"tannen":"pilsner tanpa alkohol",
-"riesling":"Keasaman buah yang halus, manis lembut, semi-kering",
-"sauvignon":"Bunga elder, grapefruit, keasaman sedang, kering",
-"rose":"Rosé terang, keasaman sedang, kering",
-"rouge":"Buah merah, rosemary, lembut, kering",
-"cyc_mule":"Gin premium Vietnam Saigon Baigur, ketumbar, jeruk nipis, ginger beer, irisan jahe",
-"hanoi_mule":"Vodka beras, jeruk nipis, ginger beer, irisan jahe",
-"dragon":"Gin premium Vietnam Saigon Baigur, thyme, tonic water, jeruk nipis",
-"rhabarber":"Licor 43, Fritz rhubarb soda dan perasan jeruk nipis segar",
-"nep_moi":"Arak beras",
-"f1":"Lumpia segar isi udang, selada, daun herbal Vietnam dan bihun, disajikan dengan saus ikan \"Nuoc Mam\"",
-"f2":"Pangsit kukus isi udang",
-"f3":"Tahu lembut berbalut serpihan beras hijau renyah, dengan saus cocol raspberry-cabai",
-"f4":"Udang berbalut serpihan beras hijau renyah, dengan saus asam jawa buatan sendiri",
-"f5":"Pangsit goreng isi daging babi dan sayuran, dengan saus mangga buatan sendiri",
-"f6":"Salad mangga dengan daging sapi panggang, daun herbal Vietnam segar, saus ikan & kacang tanah",
-"f7":"Sup mi beras tradisional dengan herbal segar (sapi, ayam, atau tahu)",
-"f8":"Kwetiau goreng dengan daging sapi, pakcoy dan saus ikan \"Nuoc Mam\", dengan salad",
-"f9":"Salad bihun dengan lumpia goreng buatan sendiri dalam saus ikan \"Nuoc Mam\", ditaburi kacang tanah",
-"f10":"Patty sapi buatan sendiri dengan mangga dan ketumbar dalam roti bao kukus dengan mayones Vietnam, disajikan dengan kentang goreng ubi jalar & kimchi ala Mama Le",
-"f11":"Ayam panggang berbumbu daun jeruk dan kunyit, sayuran segar, saus buatan sendiri dan nasi melati",
-"f12":"Kari ayam Vietnam dengan santan, ubi jalar, labu Hokkaido, sayuran segar, disajikan dengan nasi melati",
-"f13":"Daging babi berbumbu tradisional dalam saus hoisin buatan sendiri, dengan sayuran segar dan nasi melati",
-"f14":"Samcan babi panggang berbumbu tradisional, lumpia buatan sendiri dan daging sapi dibungkus daun sirih, dengan salad, bihun, herbal segar dan saus ikan \"Nuoc Mam\"",
-"f15":"Fillet salmon panggang di atas kacang kapri, wortel, jahe & bawang putih, dengan kecap asin karamel, disajikan dengan nasi melati",
-"f16":"Bebek vegan panggang renyah dengan sayuran segar, mi udon gandum dan saus hoisin buatan sendiri",
-"f17":"Piring kejutan – lima mangkuk kecil berisi hidangan khas Vietnam pilihan, dengan nasi",
-"f18":"Seitan organik berbumbu lengkuas-cabai, tauge, salad rumput laut, ubi jalar, coleslaw Vietnam dan \"udang\" lemon vegan, disajikan dengan nasi melati",
-"f19":"\"Udang\" lemon vegan goreng dengan salad rumput laut, edamame, mentimun, wijen, alpukat, labu Hokkaido, disajikan dengan nasi melati",
-"f20":"Ayam vegan berbumbu di atas kacang kapri dengan sayuran segar dan bumbu cabai, disajikan dengan nasi melati, sedikit pedas",
-"f21":"Daging sapi vegan berbumbu bawang putih, irisan zukini, lobak acar, tauge bumbu cabai & kimchi ala Mama, disajikan dengan nasi melati, sedikit pedas",
-"f22":"Minuman 0,2 l, nasi goreng telur dengan sayuran ramah anak (wortel dan kacang polong) dan ayam, fortune cookie",
-"f23":"Onde-onde isi kacang merah",
-"f24":"Pisang dibalut ketan, dengan santan dan kacang tanah"
-}}
+"ui": {
+"title": "Menu",
+"choose": "Pilih bahasa Anda",
+"drinks": "Minuman",
+"food": "Makanan",
+"vegan": "vegan",
+"vegan_av": "tersedia versi vegan",
+"allergy": "Ada pertanyaan tentang alergen? Silakan tanyakan kepada staf kami.",
+"change": "Bahasa"
+},
+"sec": {
+"fritz": "Minuman ringan Fritz",
+"nectar": "Jus buah",
+"water": "Air mineral",
+"fresh": "Segar & buatan sendiri",
+"smoothies": "Smoothie",
+"coffee": "Kopi",
+"tea": "Teh",
+"aperitif": "Aperitif",
+"beer": "Bir",
+"wine": "Anggur",
+"longdrinks": "Long drink",
+"starters": "Hidangan pembuka",
+"mains": "Hidangan utama",
+"vegan": "Vegan",
+"kids": "Menu anak",
+"desserts": "Hidangan penutup"
+},
+"n": {
+"nectar": "Mangga / Markisa / Apel",
+"f17": "Ragam Vietnam",
+"f22": "Menu anak"
+},
+"d": {
+"fritz": "Kola / Kola tanpa gula / Lemon / Jeruk / MischMasch (kola-jeruk) / Rhubarb soda",
+"nectar": "juga tersedia dicampur soda",
+"water": "tanpa soda atau bersoda",
+"da_chanh": "Limun buatan sendiri dengan perasan jeruk nipis segar, gula tebu, daun mint, soda",
+"green_tea": "Teh hijau seduh segar dengan es, irisan jahe, gula tebu dan perasan jeruk nipis",
+"cor_mule": "Ketumbar, ginger beer, perasan jeruk nipis segar dan irisan jahe",
+"red_sens": "Raspberry beku, biji selasih, perasan jeruk nipis, daun mint, gula tebu dan teh serai organik",
+"gold_buddha": "Mangga dan santan",
+"gmv": "Mentimun, jahe & perasan jeruk nipis segar",
+"cp_den": "Kopi hitam Vietnam",
+"cp_sua": "Kopi Vietnam dengan susu kental manis",
+"cp_sua_da": "Es kopi Vietnam dengan susu kental manis",
+"tra_gung": "Jahe segar & madu",
+"tra_sen": "Teh hijau Vietnam",
+"tra_xa": "Teh serai organik",
+"tra_chanh_xa": "Jahe segar, jeruk nipis, daun mint & teh serai organik",
+"tra_ky_tu": "Buah goji organik, jeruk nipis, daun mint",
+"tra_hue": "Teh kerajaan dari Hue dengan aneka rempah & bunga",
+"tra_hoa_hong": "Kelopak mawar organik & akar manis",
+"delight": "Vermouth Belsazar, tonic water, perasan jeruk nipis segar",
+"tiger": "bir tong (draft)",
+"erdinger": "bir gandum tanpa alkohol",
+"tannen": "pilsner tanpa alkohol",
+"riesling": "Keasaman buah yang halus, manis lembut, semi-kering",
+"sauvignon": "Bunga elder, grapefruit, keasaman sedang, kering",
+"rose": "Rosé terang, keasaman sedang, kering",
+"rouge": "Buah merah, rosemary, lembut, kering",
+"cyc_mule": "Gin premium Vietnam Saigon Baigur, ketumbar, jeruk nipis, ginger beer, irisan jahe",
+"hanoi_mule": "Vodka beras, jeruk nipis, ginger beer, irisan jahe",
+"dragon": "Gin premium Vietnam Saigon Baigur, thyme, tonic water, jeruk nipis",
+"rhabarber": "Licor 43, Fritz rhubarb soda dan perasan jeruk nipis segar",
+"nep_moi": "Arak beras",
+"f1": "Lumpia segar isi udang, selada, daun herbal Vietnam dan bihun, disajikan dengan saus ikan \"Nuoc Mam\"",
+"f2": "Pangsit kukus isi udang",
+"f3": "Tahu lembut berbalut serpihan beras hijau renyah, dengan saus cocol raspberry-cabai",
+"f4": "Udang berbalut serpihan beras hijau renyah, dengan saus asam jawa buatan sendiri",
+"f5": "Pangsit goreng isi daging babi dan sayuran, dengan saus mangga buatan sendiri",
+"f6": "Salad mangga dengan daging sapi panggang, daun herbal Vietnam segar, saus ikan & kacang tanah",
+"f7": "Sup mi beras tradisional dengan herbal segar (sapi, ayam, atau tahu)",
+"f8": "Kwetiau goreng dengan daging sapi, pakcoy dan saus ikan \"Nuoc Mam\", dengan salad",
+"f9": "Salad bihun dengan lumpia goreng buatan sendiri dalam saus ikan \"Nuoc Mam\", ditaburi kacang tanah",
+"f10": "Patty sapi buatan sendiri dengan mangga dan ketumbar dalam roti bao kukus dengan mayones Vietnam, disajikan dengan kentang goreng ubi jalar & kimchi ala Mama Le",
+"f11": "Ayam panggang berbumbu daun jeruk dan kunyit, sayuran segar, saus buatan sendiri dan nasi melati",
+"f12": "Kari ayam Vietnam dengan santan, ubi jalar, labu Hokkaido, sayuran segar, disajikan dengan nasi melati",
+"f13": "Daging babi berbumbu tradisional dalam saus hoisin buatan sendiri, dengan sayuran segar dan nasi melati",
+"f14": "Samcan babi panggang berbumbu tradisional, lumpia buatan sendiri dan daging sapi dibungkus daun sirih, dengan salad, bihun, herbal segar dan saus ikan \"Nuoc Mam\"",
+"f15": "Fillet salmon panggang di atas kacang kapri, wortel, jahe & bawang putih, dengan kecap asin karamel, disajikan dengan nasi melati",
+"f16": "Bebek vegan panggang renyah dengan sayuran segar, mi udon gandum dan saus hoisin buatan sendiri",
+"f17": "Piring kejutan – lima mangkuk kecil berisi hidangan khas Vietnam pilihan, dengan nasi",
+"f18": "Seitan organik berbumbu lengkuas-cabai, tauge, salad rumput laut, ubi jalar, coleslaw Vietnam dan \"udang\" lemon vegan, disajikan dengan nasi melati",
+"f19": "\"Udang\" lemon vegan goreng dengan salad rumput laut, edamame, mentimun, wijen, alpukat, labu Hokkaido, disajikan dengan nasi melati",
+"f20": "Ayam vegan berbumbu di atas kacang kapri dengan sayuran segar dan bumbu cabai, disajikan dengan nasi melati, sedikit pedas",
+"f21": "Daging sapi vegan berbumbu bawang putih, irisan zukini, lobak acar, tauge bumbu cabai & kimchi ala Mama, disajikan dengan nasi melati, sedikit pedas",
+"f22": "Minuman 0,2 l, nasi goreng telur dengan sayuran ramah anak (wortel dan kacang polong) dan ayam, fortune cookie",
+"f23": "Onde-onde isi kacang merah",
+"f24": "Pisang dibalut ketan, dengan santan dan kacang tanah"
+},
+"nav": {
+"menu": "Menu",
+"sights": "Potsdam",
+"thanks": "Terima kasih"
+},
+"sights": {
+"h": "10 tempat terbaik di Potsdam",
+"t": "Rekomendasi kami untuk kunjungan Anda – dengan rute dari restoran kami.",
+"route": "Rute",
+"items": {
+"s1": [
+"Istana & Taman Sanssouci",
+"Istana musim panas Frederick Agung dengan teras kebun anggur dan taman luas – Warisan Dunia UNESCO."
+],
+"s2": [
+"Istana Baru (Neues Palais)",
+"Istana barok megah di ujung barat Taman Sanssouci."
+],
+"s3": [
+"Istana Cecilienhof & Taman Baru",
+"Tempat Konferensi Potsdam tahun 1945, di taman tepi danau Heiliger See."
+],
+"s4": [
+"Kawasan Belanda",
+"Rumah bata merah abad ke-18 dengan kafe, galeri, dan toko-toko kecil."
+],
+"s5": [
+"Alun-alun Pasar Lama & Museum Barberini",
+"Alun-alun bersejarah dengan Gereja St. Nikolaus dan Museum Barberini yang terkenal dengan seni impresionis."
+],
+"s6": [
+"Gerbang Brandenburg & Brandenburger Straße",
+"Gerbang kota Potsdam – lebih tua dari yang di Berlin – dan jalan pejalan kaki yang ramai di belakangnya."
+],
+"s7": [
+"Filmpark Babelsberg",
+"Taman hiburan di samping studio film bersejarah Babelsberg, dengan set film dan pertunjukan aksi."
+],
+"s8": [
+"Koloni Rusia Alexandrowka",
+"Rumah kayu bergaya Rusia dari tahun 1826 – Warisan Dunia UNESCO."
+],
+"s9": [
+"Jembatan Glienicke",
+"\"Jembatan Mata-mata\", tempat pertukaran agen pada masa Perang Dingin."
+],
+"s10": [
+"Taman & Istana Babelsberg",
+"Istana neo-Gotik di taman berbukit tepat di tepi Sungai Havel."
+]
+}
+},
+"thanks": {
+"h": "Terima kasih atas kunjungan Anda!",
+"google_h": "Apakah Anda menikmati makanannya?",
+"google_t": "Kami akan sangat senang dengan ulasan singkat di Google. Ulasan Anda sangat membantu restoran keluarga kecil kami – dan membantu tamu lain menemukan kami.",
+"google_btn": "Tulis ulasan",
+"tip_h": "Sedikit tentang tip",
+"tip_t": "Tip tentu saja sukarela – dan selalu membuat tim kami sangat senang. Jika Anda ingin tahu kebiasaan di Jerman, berikut sedikit panduan:",
+"t0": "Kurang puas",
+"t1": "Lumayan",
+"t2": "Sangat puas",
+"bye": "Terima kasih atas kunjungan Anda – sampai jumpa lagi!"
+}
+}

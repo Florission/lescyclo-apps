@@ -31,6 +31,25 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-ap
 .tabs::-webkit-scrollbar{display:none}
 .tabs a{flex:0 0 auto;color:#fff;text-decoration:none;font-size:14px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12)}
 .tabs a.part{background:#fff;color:var(--green);font-weight:700}
+.pages{display:flex;gap:6px;max-width:720px;margin:10px auto 0}
+.pages a{flex:1;text-align:center;color:#fff;text-decoration:none;font-size:14.5px;font-weight:600;padding:7px 6px;border-radius:10px;background:rgba(255,255,255,.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pages a.on{background:var(--gold);color:#fff}
+.tabs.hide{display:none}
+.lead{color:var(--muted);margin:4px 0 14px}
+.pagehead{margin:22px 0 4px;font-size:26px;color:var(--green)}
+.sight{display:flex;gap:12px;align-items:flex-start}
+.sight .ic{font-size:26px;line-height:1.1;width:34px;text-align:center;flex:0 0 auto}
+.sight .rk{color:var(--gold);font-weight:700;margin:0 4px;direction:ltr;unicode-bidi:isolate}
+.btn{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;color:var(--green2);text-decoration:none;border:1px solid var(--green2);border-radius:999px;padding:4px 12px}
+.big{display:block;text-align:center;margin-top:12px;background:var(--green2);color:#fff;border:0;font-size:17px;padding:12px;border-radius:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.card h3{margin:0 0 6px;font-size:19px}
+.card p{margin:0;color:var(--muted)}
+.stars{font-size:26px;letter-spacing:4px;color:var(--gold);text-align:center;margin:4px 0}
+.tips{margin-top:12px;display:grid;gap:8px}
+.tips div{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:10px;padding:9px 12px}
+.tips .e{font-size:22px}.tips .l{flex:1}.tips b{direction:ltr;unicode-bidi:isolate;color:var(--green);font-size:17px}
+.bye{text-align:center;font-family:Georgia,serif;font-size:20px;color:var(--green);margin:22px 0 4px}
 main{max-width:720px;margin:auto;padding:8px 14px 40px}
 .parthead{display:flex;align-items:center;gap:12px;margin:26px 0 4px;padding-bottom:8px;border-bottom:2px solid var(--green)}
 .parthead img{width:34px;height:34px;opacity:.75}
@@ -70,6 +89,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
 <div id="menu">
  <div class="top">
   <div class="toprow"><span class="brand">Le's Cyclo</span><button id="langBtn" type="button">🌐 <span id="langName"></span></button></div>
+  <nav class="pages" id="pages"></nav>
   <nav class="tabs" id="tabs"></nav>
  </div>
  <main id="content"></main>
@@ -105,12 +125,23 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
   return `<div class="prices">${p.map(([s,v])=>`<span>${esc(s)} <b>${esc(v)} €</b></span>`).join("")}</div>`;
  }
 
- function renderMenu(code,T){
+ function setLang(code,T){
   const L=byCode[code];
   document.documentElement.lang=code==="yue"?"zh-HK":code;
   document.documentElement.dir=L.rtl?"rtl":"ltr";
-  document.title="Le's Cyclo · "+T.ui.title;
   $("langName").textContent=L.name;
+  $("pick").style.display="none"; $("menu").style.display="block";
+ }
+
+ function navHTML(code,T,page){
+  const pg=[["menu",""],["sights","/@sights"],["thanks","/@thanks"]];
+  const ic={menu:"🍜",sights:"🏰",thanks:"⭐"};
+  $("pages").innerHTML=pg.map(([k,h])=>`<a href="#${code}${h}" class="${k===page?"on":""}">${ic[k]} ${esc(T.nav[k])}</a>`).join("");
+ }
+
+ function renderMenu(code,T){
+  setLang(code,T); navHTML(code,T,"menu");
+  document.title="Le's Cyclo · "+T.ui.title;
   let tabs="",html="";
   for(const part of MENU){
    tabs+=`<a class="part" href="#${code}/${part.part}">${esc(T.ui[part.part])}</a>`;
@@ -129,8 +160,35 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
    }
   }
   html+=`<div class="note">⚠️ ${esc(T.ui.allergy)}</div><footer>Le's Cyclo · Potsdam</footer>`;
-  $("tabs").innerHTML=tabs; $("content").innerHTML=html;
-  $("pick").style.display="none"; $("menu").style.display="block";
+  $("tabs").innerHTML=tabs; $("tabs").classList.remove("hide"); $("content").innerHTML=html;
+ }
+
+ function renderSights(code,T){
+  setLang(code,T); navHTML(code,T,"sights");
+  document.title="Le's Cyclo · "+T.sights.h;
+  const hl=code==="yue"?"zh-HK":code==="zh"?"zh-CN":code;
+  let html=`<h2 class="pagehead">${esc(T.sights.h)}</h2><p class="lead">${esc(T.sights.t)}</p>`;
+  SIGHTS.forEach((x,i)=>{
+   const [name,desc]=T.sights.items[x.id];
+   const url=`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(ORIGIN)}&destination=${encodeURIComponent(x.dest)}&travelmode=${x.mode}&hl=${hl}`;
+   html+=`<div class="item sight"><div class="ic">${x.icon}</div><div><div class="name"><span class="rk">${i+1}.</span><bdi>${esc(name)}</bdi></div><div class="desc">${esc(desc)}</div><a class="btn" href="${url}" target="_blank" rel="noopener">📍 ${esc(T.sights.route)}</a></div></div>`;
+  });
+  html+=`<footer>Le's Cyclo · Lindenstraße 4 · Potsdam</footer>`;
+  $("tabs").classList.add("hide"); $("content").innerHTML=html;
+ }
+
+ function renderThanks(code,T){
+  setLang(code,T); navHTML(code,T,"thanks");
+  const t=T.thanks; document.title="Le's Cyclo · "+t.h;
+  let html=`<h2 class="pagehead">${esc(t.h)}</h2>
+  <div class="card"><h3>${esc(t.google_h)}</h3><div class="stars">★★★★★</div><p>${esc(t.google_t)}</p>
+  <a class="btn big" href="${REVIEW_URL}" target="_blank" rel="noopener">⭐ ${esc(t.google_btn)}</a></div>
+  <div class="card"><h3>${esc(t.tip_h)}</h3><p>${esc(t.tip_t)}</p>
+  <div class="tips"><div><span class="e">😐</span><span class="l">${esc(t.t0)}</span><b>0 %</b></div>
+  <div><span class="e">🙂</span><span class="l">${esc(t.t1)}</span><b>~5 %</b></div>
+  <div><span class="e">😊</span><span class="l">${esc(t.t2)}</span><b>~10 %</b></div></div></div>
+  <p class="bye">${esc(t.bye)} 💚</p><footer>Le's Cyclo · Potsdam</footer>`;
+  $("tabs").classList.add("hide"); $("content").innerHTML=html;
  }
 
  async function load(code){
@@ -148,8 +206,14 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
    shown=null; document.documentElement.lang="de"; document.documentElement.dir="ltr";
    $("menu").style.display="none"; $("pick").style.display="block"; window.scrollTo(0,0); return;
   }
-  if(shown!==code){ renderMenu(code,await load(code)); shown=code; window.scrollTo(0,0); }
-  if(anchor){
+  const T=await load(code);
+  const page=anchor==="@sights"?"sights":anchor==="@thanks"?"thanks":"menu";
+  const key=code+"|"+page;
+  if(shown!==key){
+   (page==="sights"?renderSights:page==="thanks"?renderThanks:renderMenu)(code,T);
+   shown=key; window.scrollTo(0,0);
+  }
+  if(page==="menu"&&anchor){
    const el=$("s-"+anchor)||$("p-"+anchor);
    if(el){ const y=el.getBoundingClientRect().top+scrollY-document.querySelector(".top").offsetHeight-6; window.scrollTo({top:y,behavior:"smooth"}); }
   }
