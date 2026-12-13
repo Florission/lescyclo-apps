@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Le's Cyclo · Speisekarte / Menu</title>
+<meta name="theme-color" content="#1f3a2c">
+<style>
+:root{--bg:#f7f3ec;--card:#fff;--ink:#22231f;--muted:#6d6a60;--line:#e6dfd2;--green:#1f3a2c;--green2:#2f6b45;--gold:#b8873b;--vegan:#2f7d3e;--vegan-soft:#e4f1e4}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari","Noto Sans Bengali","Noto Naskh Arabic","Noto Nastaliq Urdu","PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif}
+.brand{font-family:Georgia,"Times New Roman",serif;letter-spacing:.02em}
+/* Sprachauswahl */
+#pick{min-height:100vh;padding:max(28px,env(safe-area-inset-top)) 16px 32px;max-width:640px;margin:auto}
+#pick header{text-align:center;margin:8px 0 22px}
+#pick h1{font-size:34px;margin:0;color:var(--green)}
+#pick .sub{color:var(--muted);margin-top:6px;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lang{display:flex;flex-direction:column;justify-content:center;min-height:68px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:inherit;font-size:19px;font-weight:600;line-height:1.25}
+.lang small{font-size:12.5px;font-weight:400;color:var(--muted);margin-top:2px}
+.lang:active{transform:scale(.98)}
+.lang.sug{grid-column:1/-1;border:2px solid var(--green2);background:#eef5ef}
+/* Karte */
+#menu{display:none}
+.top{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;padding:max(10px,env(safe-area-inset-top)) 14px 0}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:720px;margin:auto}
+.toprow .brand{font-size:22px}
+.toprow button{appearance:none;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.tabs{display:flex;gap:6px;max-width:720px;margin:8px auto 0;overflow-x:auto;scrollbar-width:none;padding-bottom:10px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:0 0 auto;color:#fff;text-decoration:none;font-size:14px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12)}
+.tabs a.part{background:#fff;color:var(--green);font-weight:700}
+main{max-width:720px;margin:auto;padding:8px 14px 40px}
+.parthead{display:flex;align-items:center;gap:12px;margin:26px 0 4px;padding-bottom:8px;border-bottom:2px solid var(--green)}
+.parthead img{width:34px;height:34px;opacity:.75}
+.parthead h2{margin:0;font-size:26px;color:var(--green)}
+section{scroll-margin-top:110px}
+.sechead{margin:22px 0 6px}
+.sechead .vn{display:block;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.sechead h3{display:inline;margin:0;font-size:20px}
+.sechead .size{color:var(--muted);font-size:14px;margin-inline-start:6px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:8px 0}
+.row{display:flex;align-items:baseline;gap:10px}
+.name{flex:1;font-weight:650;font-size:17px}
+.no{direction:ltr;unicode-bidi:isolate;color:var(--muted);font-weight:500;margin:0 4px}
+.price{direction:ltr;unicode-bidi:isolate;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--green)}
+.prices{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:3px;font-variant-numeric:tabular-nums}
+.prices span{white-space:nowrap;direction:ltr;unicode-bidi:isolate}.prices b{color:var(--green)}
+.desc{color:var(--muted);font-size:15px;margin-top:3px}
+.tag{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:600;color:var(--vegan);background:var(--vegan-soft);border-radius:999px;padding:2px 9px}
+.tag::before{content:"🌱 "}
+.note{margin:28px 0 0;padding:14px;border-radius:12px;background:#fff8ea;border:1px solid #ecd9b0;font-size:14.5px}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
+[dir=rtl] .desc,[dir=rtl] .name{text-align:right}
+[lang=ur] body,[lang=ur] .item{line-height:1.9}
+</style>
+</head>
+<body>
+
+<div id="pick">
+ <header>
+  <div class="brand" style="font-size:15px;color:var(--gold);letter-spacing:.2em">VIETNAMESE KITCHEN · POTSDAM</div>
+  <h1 class="brand">Le's Cyclo</h1>
+  <div class="sub" id="pickSub">Sprache wählen · Choose your language</div>
+ </header>
+ <div class="grid" id="grid"></div>
+</div>
+
+<div id="menu">
+ <div class="top">
+  <div class="toprow"><span class="brand">Le's Cyclo</span><button id="langBtn" type="button">🌐 <span id="langName"></span></button></div>
+  <nav class="tabs" id="tabs"></nav>
+ </div>
+ <main id="content"></main>
+</div>
+
+<script src="menu.js"></script>
+<script>
+(function(){
+ const cache={};
+ const $=id=>document.getElementById(id);
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const byCode=Object.fromEntries(LANGS.map(l=>[l.code,l]));
+
+ // Vorschlag anhand der Gerätesprache
+ function guess(){
+  for(const raw of (navigator.languages||[navigator.language||""])){
+   const l=String(raw).toLowerCase();
+   if(/^zh-(hk|mo)|^yue/.test(l)) return "yue";
+   if(l.startsWith("zh")) return "zh";
+   const c=l.split("-")[0]; if(byCode[c]) return c;
+  }
+  return null;
+ }
+
+ function renderPick(){
+  const g=guess();
+  const order=g&&g!=="de"?[byCode[g],...LANGS.filter(l=>l.code!==g)]:LANGS;
+  $("grid").innerHTML=order.map((l,i)=>`<a class="lang${i===0&&g&&g!=="de"?" sug":""}" href="#${l.code}" lang="${l.code==="yue"?"zh-HK":l.code}"${l.rtl?' dir="rtl"':""}>${esc(l.name)}<small>${esc(l.sub)}</small></a>`).join("");
+ }
+
+ function priceHTML(p){
+  if(typeof p==="string") return null;
+  return `<div class="prices">${p.map(([s,v])=>`<span>${esc(s)} <b>${esc(v)} €</b></span>`).join("")}</div>`;
+ }
+
+ function renderMenu(code,T){
+  const L=byCode[code];
+  document.documentElement.lang=code==="yue"?"zh-HK":code;
+  document.documentElement.dir=L.rtl?"rtl":"ltr";
+  document.title="Le's Cyclo · "+T.ui.title;
+  $("langName").textContent=L.name;
+  let tabs="",html="";
+  for(const part of MENU){
+   tabs+=`<a class="part" href="#${code}/${part.part}">${esc(T.ui[part.part])}</a>`;
+   html+=`<div class="parthead" id="p-${part.part}"><img src="icon-${part.part}.png" alt=""><h2>${esc(T.ui[part.part])}</h2></div>`;
+   for(const s of part.sections){
+    tabs+=`<a href="#${code}/${s.id}">${esc(T.sec[s.id])}</a>`;
+    html+=`<section id="s-${s.id}"><div class="sechead">${s.vn?`<span class="vn">${esc(s.vn)}</span>`:""}<h3>${esc(T.sec[s.id])}</h3>${s.size?`<span class="size">· ${esc(s.size)}</span>`:""}</div>`;
+    for(const it of s.items){
+     const name=it.nameKey?T.n[it.nameKey]:it.name;
+     const multi=priceHTML(it.p);
+     const tag=it.v?`<div><span class="tag">${esc(it.v==="v"?T.ui.vegan:T.ui.vegan_av)}</span></div>`:"";
+     const d=T.d[it.id];
+     html+=`<div class="item"><div class="row"><div class="name">${it.no?`<span class="no">${it.no}.</span>`:""}<bdi>${esc(name)}</bdi></div>${multi?"":`<div class="price">${esc(it.p)} €</div>`}</div>${multi||""}${d?`<div class="desc">${esc(d)}</div>`:""}${tag}</div>`;
+    }
+    html+=`</section>`;
+   }
+  }
+  html+=`<div class="note">⚠️ ${esc(T.ui.allergy)}</div><footer>Le's Cyclo · Potsdam</footer>`;
+  $("tabs").innerHTML=tabs; $("content").innerHTML=html;
+  $("pick").style.display="none"; $("menu").style.display="block";
+ }
+
+ async function load(code){
+  if(!cache[code]){
+   const r=await fetch(`i18n/${code}.json`,{cache:"no-cache"});
+   cache[code]=await r.json();
+  }
+  return cache[code];
+ }
+
+ let shown=null;
+ async function route(){
+  const [code,anchor]=location.hash.slice(1).split("/");
+  if(!code||!byCode[code]){
+   shown=null; document.documentElement.lang="de"; document.documentElement.dir="ltr";
+   $("menu").style.display="none"; $("pick").style.display="block"; window.scrollTo(0,0); return;
+  }
+  if(shown!==code){ renderMenu(code,await load(code)); shown=code; window.scrollTo(0,0); }
+  if(anchor){
+   const el=$("s-"+anchor)||$("p-"+anchor);
+   if(el){ const y=el.getBoundingClientRect().top+scrollY-document.querySelector(".top").offsetHeight-6; window.scrollTo({top:y,behavior:"smooth"}); }
+  }
+ }
+ $("langBtn").onclick=()=>{ location.hash=""; };
+ $("tabs").addEventListener("click",e=>{
+  const a=e.target.closest("a"); if(!a) return; e.preventDefault();
+  const anchor=a.getAttribute("href").split("/")[1];
+  const el=$("s-"+anchor)||$("p-"+anchor);
+  if(el) window.scrollTo({top:el.getBoundingClientRect().top+scrollY-document.querySelector(".top").offsetHeight-6,behavior:"smooth"});
+ });
+ renderPick();
+ window.addEventListener("hashchange",route);
+ route();
+})();
+</script>
+</body>
+</html>
