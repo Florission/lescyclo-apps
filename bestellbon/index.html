@@ -1176,7 +1176,7 @@ function renderPay(){const d=$("side"),t=tabs[cur];if(!t){mode="order";return re
     q.append(m,c,p);
     const pr=document.createElement("div");pr.className="p";pr.textContent=eur((pay[i]||l.qty)*l.price);
     r.append(nm,q,pr,x);lb.append(r);});
-  const ds=$("tDisc");[0,5,10,20].forEach(v=>{const b=document.createElement("button");b.textContent=v?v+" %":"kein";
+  const ds=$("tDisc");[0,5,10,15,20].forEach(v=>{const b=document.createElement("button");b.textContent=v?v+" %":"kein";
     if(v===disc)b.classList.add("on");b.onclick=()=>{disc=v;renderPay();};ds.append(b);});
   if($("tAll"))$("tAll").onclick=()=>{pay=t.lines.map(l=>l.qty);renderPay();};
   if($("tNone"))$("tNone").onclick=()=>{pay=t.lines.map(()=>0);renderPay();};
