@@ -20,7 +20,7 @@
 <style>
 :root{
   --bg:#f3f5f1; --surface:#fff; --fg:#1d2420; --muted:#5f6b63; --line:#d9dfd8;
-  --accent:#2f6b45; --accent-fg:#fff; --accent-soft:#e3eee6; --danger:#b3392f; --danger-soft:#f6e3e1;
+  --resv:#fff0c2; --accent:#2f6b45; --accent-fg:#fff; --accent-soft:#e3eee6; --danger:#b3392f; --danger-soft:#f6e3e1;
   --blue:#3d5fae; --blue-soft:#e3e9f8; --warn:#b7791f; --warn-soft:#f8eedc;
   --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --font-num:ui-monospace,"Roboto Mono",Menlo,Consolas,monospace;
@@ -132,6 +132,21 @@ pre.bon{font-family:var(--font-num);font-size:12px;background:var(--bg);border-r
 .plan.edit .sel{outline:4px solid var(--warn);outline-offset:2px;z-index:5}
 .plan.edit .tpW{opacity:.6}
 .tpW{position:absolute;background:var(--muted);opacity:.35;border-radius:3px}
+.tpT em{font-style:normal;font-size:1.35cqw;font-weight:700;line-height:1.15;max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--resv);color:#3d2f00;border-radius:4px;padding:1px 2px}
+.tpT.resv,.tgrid button.resv{border-color:#d9a400}
+.tpT.resv.soon em,.tgrid button.resv.soon em{background:#ffc94d}
+.tgrid button em{font-style:normal;font-size:13px;font-weight:700;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--resv);color:#3d2f00;border-radius:5px;padding:2px 6px}
+.legend i.resv{border-color:#d9a400;background:var(--resv)}
+#tRes{display:flex;flex-direction:column;gap:8px;margin-top:10px}#tRes[hidden]{display:none}
+.resBar{background:var(--resv);color:#3d2f00;border:1px solid #d9a400;font-size:15px;line-height:1.35}.resBar span{flex:1;min-width:200px;overflow-wrap:anywhere}
+.resBar.da{background:var(--accent-soft);color:var(--fg);border-color:var(--accent)}
+#pWeb.warn{background:var(--warn);border-color:var(--warn);color:#fff}
+#webOv{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:14px}
+#webOv .webBox{background:var(--surface);color:var(--fg);border-radius:16px;padding:16px;width:100%;max-width:720px;max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch}
+#webOv .webHead{display:flex;align-items:center;gap:12px;margin-bottom:8px}#webOv .webHead h2{flex:1}
+#webOv h3{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+#webOv .webG{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+#webOv .webG button{min-height:48px;text-align:left;overflow-wrap:anywhere}#webOv .webG button.off{background:var(--danger);border-color:var(--danger);color:#fff}
 .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--muted)}
 .legend i{display:inline-block;width:16px;height:16px;border-radius:4px;border:2px solid var(--accent);background:var(--surface);vertical-align:-3px;margin-right:6px}
 .legend i.busy{background:var(--blue);border-color:var(--blue)}
@@ -300,6 +315,7 @@ pre.bon{font-family:var(--font-num);font-size:12px;background:var(--bg);border-r
           <button id="pMulti" class="mini">Tische zusammen</button>
           <button id="pFree" class="mini">Ohne Tisch / Abholung</button>
           <button id="pEdit" class="mini">✎ Plan bearbeiten</button>
+          <button id="pWeb" class="mini" hidden>🛵 Online</button>
         </div>
       </div>
       <div class="bar" id="pMultiBar" hidden>
@@ -327,7 +343,7 @@ pre.bon{font-family:var(--font-num);font-size:12px;background:var(--bg);border-r
       <div class="msg" id="pMsg" role="status"></div>
       <div class="planWrap" id="planWrap"><div class="plan" id="plan"></div></div>
       <div class="tgrid" id="tgrid" hidden></div>
-      <div class="legend"><span><i></i>frei</span><span><i class="busy"></i>offen (Summe)</span><span><i class="draft"></i>noch nicht boniert</span></div>
+      <div class="legend"><span><i></i>frei</span><span><i class="busy"></i>offen (Summe)</span><span><i class="draft"></i>noch nicht boniert</span><span><i class="resv"></i>heute reserviert</span></div>
       <div id="pOtherBox" hidden><div class="grp" style="margin-bottom:8px">Ohne Tisch</div><div class="tlist" id="pOther"></div></div>
     </div>
   </section>
@@ -339,6 +355,7 @@ pre.bon{font-family:var(--font-num);font-size:12px;background:var(--bg);border-r
       <h2 id="tTitle"></h2>
       <button id="tMove" class="mini">Tisch wechseln</button>
     </div>
+    <div id="tRes" hidden></div>
     <div class="tSw" id="tSw"><button data-tp="karte">↑ Speisekarte</button><button data-tp="rechnung">↓ Rechnung</button></div>
     <div class="grid" id="tGrid" style="margin-top:14px">
       <div class="panel" id="menuPanel">
@@ -825,10 +842,55 @@ async function fetchResPlan(){try{const c=JSON.parse(localStorage.getItem("lescy
   const r=await fetch("https://api.github.com/repos/"+c.repo+"/contents/reservierung.json",{cache:"no-store",
     headers:{"Authorization":"Bearer "+c.token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}});
   if(!r.ok)return;const j=await r.json(),txt=decodeURIComponent(escape(atob(String(j.content).replace(/\s/g,"")))),d=(JSON.parse(txt)||{}).data||{};
+  storeRes(d);
   const e=d.einstellungen;if(!e||!Array.isArray(e.tables))return;
   localStorage.setItem("bestellbon:plan_cache",JSON.stringify({tables:e.tables,areas:e.areas,dayPlan:e.dayPlan}));
   if(applyPlan())refreshPlanViews();}catch(e){}}
 function refreshPlanViews(){try{if(view==="plan")renderPlan();else if(!$("tpBox").hidden)drawMove();else if(!$("imBox").hidden)drawItemMove();}catch(e){}}
+/* Reservierungen von heute aus der Reservierungs-App: stehen im Tischplan und oben am Tisch */
+const RES_KEY="bestellbon:res_heute",dayIso=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+const minOf=t=>{const [h,m]=String(t).split(":").map(Number);return h*60+m;},nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes();};
+let resDay=(()=>{try{return JSON.parse(localStorage.getItem(RES_KEY)||"null")||{};}catch(e){return {};}})(),resSent={};
+function storeRes(d){const day=dayIso(),gn=new Map((d.gaeste||[]).map(g=>[g.id,g.note]));
+  const list=(d.reservierungen||[]).filter(r=>r.date===day&&(r.status==="bestaetigt"||r.status==="da")).map(r=>{
+    if(r.status==="da")delete resSent[r.id];
+    return {id:r.id,time:r.time,name:r.name,persons:r.persons,tables:(r.tables||[]).map(String),dur:r.dur||(r.persons>6?120:90),status:resSent[r.id]||r.status,highchair:!!r.highchair,note:r.note||"",guest:gn.get(r.guestId)||""};})
+    .sort((a,b)=>a.time.localeCompare(b.time));
+  const n={day,list};if(JSON.stringify(n)===JSON.stringify(resDay))return;
+  resDay=n;try{localStorage.setItem(RES_KEY,JSON.stringify(n));}catch(e){}
+  refreshPlanViews();renderResBar();}
+/* offen = noch nicht da, höchstens 60 Minuten überfällig */
+const resToday=()=>resDay.day===dayIso()?resDay.list||[]:[];
+const resOpen=id=>resToday().find(r=>r.status==="bestaetigt"&&r.tables.includes(String(id))&&minOf(r.time)>=nowMin()-60);
+function resBadge(id,list){const r=resOpen(id);if(!r)return {cls:"",html:""};
+  return {cls:" resv"+(minOf(r.time)-nowMin()<=30?" soon":""),html:`<em>${esc(r.time)}${list?" "+esc(String(r.name).trim().split(/\s+/)[0]):""} · ${esc(r.persons)}P</em>`};}
+/* Hinweis oben am geöffneten Tisch, mit „Gast ist da“ für die Reservierungs-App */
+function renderResBar(){const box=$("tRes");if(!box)return;const ids=cur?tablesOf(cur):[],n=nowMin();
+  const list=view==="tisch"?resToday().filter(r=>r.tables.some(t=>ids.includes(t))&&(r.status==="da"?n>=minOf(r.time)-60&&n<minOf(r.time)+r.dur:minOf(r.time)>=n-60)):[];
+  box.hidden=!list.length;box.textContent="";
+  for(const r of list){const d=document.createElement("div");d.className="bar resBar"+(r.status==="da"?" da":"");
+    const x=[r.tables.length>1?"Tische "+r.tables.join("+"):"",r.highchair?"Kinderstuhl":"",r.note?"Notiz: "+r.note:"",r.guest?"Gast: "+r.guest:""].filter(Boolean);
+    d.innerHTML=`<span><b>${r.status==="da"?"✓ Da":"Reserviert"} · ${esc(r.time)} Uhr · ${esc(r.name)} · ${esc(r.persons)} P.</b>${x.length?`<br>${esc(x.join(" · "))}`:""}</span>`;
+    if(r.status!=="da"&&minOf(r.time)-n<=60){const b=document.createElement("button");b.className="primary";b.textContent="Gast ist da";b.onclick=()=>resArrived(r.id);d.append(b);}
+    box.append(d);}
+  fitT();}
+/* „Da“ in der Reservierungs-App eintragen: nur dieses eine Feld im frischen Stand ändern, bei gleichzeitigem Abgleich neu versuchen */
+async function resArrived(id){const set=st=>{for(const r of resToday())if(r.id===id)r.status=st;try{localStorage.setItem(RES_KEY,JSON.stringify(resDay));}catch(e){}renderResBar();};
+  resSent[id]="da";set("da");
+  try{const c=JSON.parse(localStorage.getItem("lescyclo_einkauf_sync")||"null");if(!c||!c.repo||!c.token)throw new Error("Abgleich ist nicht eingerichtet");
+    const url="https://api.github.com/repos/"+c.repo+"/contents/reservierung.json",h={"Authorization":"Bearer "+c.token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
+    for(let i=0;i<4;i++){const g=await fetch(url,{cache:"no-store",headers:h});if(!g.ok)throw new Error("GitHub "+g.status);
+      const j=await g.json(),f=JSON.parse(decodeURIComponent(escape(atob(String(j.content).replace(/\s/g,""))))),r=((f.data||{}).reservierungen||[]).find(x=>x.id===id);
+      if(!r)throw new Error("Reservierung nicht mehr vorhanden");
+      if(r.status==="da")return;
+      if(r.status!=="bestaetigt")throw new Error("Reservierung wurde inzwischen geändert");
+      const at=new Date().toISOString();r.status="da";r.updated=at;f.updated=at;f.rev=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+      const p=await fetch(url,{method:"PUT",headers:h,body:JSON.stringify({message:"reservierung – Gast ist da (Bestellbon)",sha:j.sha,content:btoa(unescape(encodeURIComponent(JSON.stringify(f))))})});
+      if(p.ok)return;if(p.status!==409&&p.status!==422)throw new Error("GitHub "+p.status);
+      await new Promise(z=>setTimeout(z,400+Math.random()*600));}
+    throw new Error("bitte noch einmal tippen");
+  }catch(e){delete resSent[id];set("bestaetigt");say("„Gast ist da“ nicht gespeichert ("+(e instanceof TypeError?"offline":e.message)+").","err");}}
+setInterval(()=>{if(document.visibilityState==="visible"&&!editing){refreshPlanViews();renderResBar();}},60000);
 setTimeout(fetchResPlan,500);
 setInterval(()=>{if(weeklyPurge()){try{show(view==="tisch"?"plan":view);}catch(e){}}},5*60000);setInterval(()=>{if(document.visibilityState==="visible")fetchResPlan();},120000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")fetchResPlan();});
@@ -849,17 +911,17 @@ function drawPlan(box,sel,map,onTap){box.textContent="";
   for(const t of PLAN){const el=document.createElement("div");
     if(t.wall){pos(el,t);el.className="tpW";}
     else if(t.shape==="deko"){pos(el,t);el.className="tpD"+(t.w<60||t.h<60?" small":"");el.textContent=t.id;}
-    else{pos(el,t,3);const n=tInfo(t.id,map,sel);
-      el.className="tpT"+n.cls+(t.id===TA?" ta":"");
-      el.innerHTML=`<b>${t.id===TA?"Außer<br>Haus":esc(t.id)}</b>`+(n.sub?`<small>${esc(n.sub)}</small>`:"")+(n.tm&&t.h>=70?`<i>${esc(n.tm)}</i>`:"");
+    else{pos(el,t,3);const n=tInfo(t.id,map,sel),rv=resBadge(t.id);
+      el.className="tpT"+n.cls+rv.cls+(t.id===TA?" ta":"");
+      el.innerHTML=`<b>${t.id===TA?"Außer<br>Haus":esc(t.id)}</b>`+(n.sub?`<small>${esc(n.sub)}</small>`:"")+(rv.html||(n.tm&&t.h>=70?`<i>${esc(n.tm)}</i>`:""));
       el.onclick=()=>onTap(t.id,n.k);}
     box.append(el);}}
 function drawList(box,sel,map,onTap){box.textContent="";
   const ids=[...TIDS].sort((a,b)=>String(a).localeCompare(String(b),"de",{numeric:true}));
   const busy=ids.filter(id=>map[id]),free=ids.filter(id=>!map[id]);
   const sec=(title,list)=>{if(!list.length)return;const h=document.createElement("div");h.className="tgH";h.textContent=title;box.append(h);
-    for(const id of list){const n=tInfo(id,map,sel),b=document.createElement("button");b.className=(n.cls+(id===TA?" ta":"")).trim();
-      b.innerHTML=`<b>${esc(id)}</b>`+(n.sub?`<small>${esc(n.sub)}${/^[\d.,]+$/.test(n.sub)?" €":""}</small>`:"")+(n.tm?`<i>${esc(n.tm)}</i>`:"");
+    for(const id of list){const n=tInfo(id,map,sel),rv=resBadge(id,true),b=document.createElement("button");b.className=(n.cls+rv.cls+(id===TA?" ta":"")).trim();
+      b.innerHTML=`<b>${esc(id)}</b>`+(n.sub?`<small>${esc(n.sub)}${/^[\d.,]+$/.test(n.sub)?" €":""}</small>`:"")+(n.tm?`<i>${esc(n.tm)}</i>`:"")+rv.html;
       b.onclick=()=>onTap(id,n.k);box.append(b);}};
   sec("Besetzt",busy);sec("Frei",free);}
 let multi=false,msel=[];
@@ -1060,7 +1122,7 @@ let noteOpen=-1,gangSel=1;
 function renderTisch(){if(!cur)return show("plan");
   $("tTitle").textContent=cur;renderMenu();
   if(mode==="pay"&&!tabs[cur])mode="order";
-  if(mode==="pay")renderPay();else renderSide();updSw();}
+  if(mode==="pay")renderPay();else renderSide();updSw();renderResBar();}
 function renderSide(){const s=$("side"),t=tabs[cur],dr=draftOf(cur);
   s.innerHTML=`<div class="sideHead"><h2>Rechnung ${esc(cur)}</h2>${t?`<span class="note">seit ${hm(new Date(t.opened))}</span>`:""}</div>
     <button id="tSwMore" class="tSwMore">+ Artikel aus der Speisekarte</button>
@@ -1519,6 +1581,38 @@ show("plan");
   });
   fill();
   setInterval(()=>tick(),20000);setTimeout(()=>tick(),4000);
+})();
+</script>
+<script>
+/* Neue Website: Lieferung/Abholung pausieren und Gerichte „heute ausverkauft“ melden.
+   Erscheint nur auf Geräten mit dem Schlüssel für Online-Bestellungen und erst, wenn die Website es kann (bei Wix unsichtbar). */
+(function(){
+  const URL_="https://www.lescyclo.de/_functions/betrieb",btn=$("pWeb");let st=null,ov=null,busy=false;
+  const key=()=>(load("onlineDruck",{})||{}).key||"";
+  /* reiner Text statt JSON-Kopfzeile: so braucht der Browser keine Vorabfrage */
+  async function ask(b){const r=await fetch(URL_,{method:"POST",cache:"no-store",body:JSON.stringify(Object.assign({k:key()},b||{}))}),j=await r.json();
+    if(!r.ok||!j.ok)throw new Error(j.fehler||"Fehler "+r.status);return j;}
+  function label(){btn.hidden=!st;if(!st)return;const p=[st.pause.lieferung&&"Lieferung Pause",st.pause.abholung&&"Abholung Pause",st.aus.length&&st.aus.length+" aus"].filter(Boolean);
+    btn.textContent="🛵 Online"+(p.length?": "+p.join(" · "):"");btn.classList.toggle("warn",!!p.length);}
+  async function poll(){if(!key()||busy||document.hidden)return;try{st=await ask();}catch(e){if(!ov)st=null;}label();if(ov&&!busy)draw();}
+  async function change(b,name){if(busy)return;busy=true;draw("Wird gespeichert …");let m="";
+    try{st=await ask(b);m=name;}catch(e){m="⚠️ Nicht gespeichert ("+(e instanceof TypeError?"offline":e.message)+").";}
+    busy=false;label();draw(m);}
+  function draw(m){if(!ov)return;const box=ov.firstChild,y=box.scrollTop;box.textContent="";
+    const add=(p,t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;p.append(e);return e;};
+    const h=add(box,"div","webHead");add(h,"h2","","Online-Bestellungen");add(h,"button","","Schließen").onclick=close;
+    add(box,"p","note","Gilt sofort auf lescyclo.de und nur für heute.");add(box,"div","msg"+(/^⚠/.test(m||"")?" err":" ok"),m||"").setAttribute("role","status");
+    const g=add(box,"div","webG");
+    for(const [a,n] of [["lieferung","Lieferung"],["abholung","Abholung"]]){const zu=st.pause[a],b=add(g,"button",zu?"off":"",n+(zu?": Pause":": läuft"));b.disabled=busy;
+      b.onclick=()=>change({art:a,zu:!zu},n+(zu?" läuft wieder.":" ist für heute pausiert."));}
+    add(box,"p","note","Gericht antippen = heute ausverkauft, noch einmal antippen = wieder da.");
+    for(const k of st.karte){add(box,"h3","",k.name);const w=add(box,"div","webG");
+      for(const x of k.gerichte){const aus=st.aus.includes(x.id),b=add(w,"button",aus?"off":"",x.name+(aus?" · aus":""));b.disabled=busy;b.setAttribute("aria-pressed",aus);
+        b.onclick=()=>change({id:x.id,aus:!aus},x.name+(aus?" ist wieder da.":" ist heute ausverkauft."));}}
+    box.scrollTop=y;}
+  function close(){if(ov)ov.remove();ov=null;}
+  btn.onclick=()=>{if(!st)return;close();ov=document.createElement("div");ov.id="webOv";const b=document.createElement("div");b.className="webBox";ov.append(b);ov.onclick=e=>{if(e.target===ov)close();};document.body.append(ov);draw();poll();};
+  setTimeout(poll,3000);setInterval(poll,5*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll();});
 })();
 </script>
 </body>
