@@ -693,6 +693,12 @@ const REZEPTUREN={"name":"Rezepturen","items":[{"nr":"","name":"Limettensaft (Fl
   ins(REZEPTUREN.items,R,x=>x.grp==="Limonaden");
   saveMenuQuiet();save("kartenVersion",17);})();
 
+/* Speisekarte v18: Saft und Saftschorle (206–209) mit Auswahl der Saftart; pflicht = keine Vorauswahl, muss angetippt werden */
+(function(){if((load("kartenVersion",1)||1)>=18)return;
+  const SAFT=["206","207","208","209"];
+  for(const c of menu)if(!c.hidden)for(const it of c.items)if(SAFT.includes(it.nr)){if(!(it.options||[]).length)it.options=["Mango","Maracuja","Apfel"];it.pflicht=true;}
+  saveMenuQuiet();save("kartenVersion",18);})();
+
 
 
 
@@ -992,14 +998,14 @@ function renderMenu(){renderGang();
     b.onclick=()=>pick(it);ib.append(b);});
 }
 let chItem=null,chV=0,chO=0,chD=-1,chMode="pick",chLine=null,chEx=[];
-function chShow(){["chVarL","chOptL","chDrL","chFreeL","chExL"].forEach(id=>$(id).hidden=true);}
+function chShow(){["chVarL","chOptL","chDrL","chFreeL","chExL"].forEach(id=>$(id).hidden=true);$("chAdd").disabled=false;}
 function pick(it){
   if(it.allergen)return showAllergy(it.allergen);
   if(it.recipe)return showRecipe(it);
   if(it.free)return pickFree(it);
   const drinks=it.drinks||[];
   if(it.variants.length<=1&&!it.options.length&&!drinks.length)return addLine(it,0,"");
-  chMode="pick";chItem=it;chV=0;chO=drinks.length?-1:0;chD=-1;$("chTitle").textContent=(it.nr?it.nr+". ":"")+it.name;chShow();
+  chMode="pick";chItem=it;chV=0;chO=drinks.length||it.pflicht?-1:0;chD=-1;$("chTitle").textContent=(it.nr?it.nr+". ":"")+it.name;chShow();
   $("chVarL").hidden=it.variants.length<=1;$("chOptL").hidden=!it.options.length;$("chDrL").hidden=!drinks.length;
   renderChooser();$("chooser").hidden=false;}
 function pickFree(it){chMode="free";chItem=it;chShow();$("chTitle").textContent=it.name;$("chFreeL").hidden=false;
@@ -1015,7 +1021,7 @@ function renderExtras(){const b=$("chEx");b.textContent="";const ex=extrasList()
     const x=document.createElement("button");x.className="big"+(chEx.includes(n)?" on":"");
     x.textContent=n+(v.price?" · +"+eur(v.price):"");x.onclick=()=>{chEx=chEx.includes(n)?chEx.filter(y=>y!==n):[...chEx,n];renderExtras();};b.append(x);});}
 const exPrice=names=>names.reduce((s,n)=>{const it=extrasList().find(i=>i.name===n);return s+(it?it.variants[0].price:0);},0);
-function renderChooser(){const it=chItem;
+function renderChooser(){const it=chItem;$("chAdd").disabled=!!it.pflicht&&it.options.length>0&&chO<0;
   const vb=$("chVar");vb.textContent="";it.variants.forEach((v,i)=>{const b=document.createElement("button");b.className="big";
     b.textContent=(v.label||"Standard")+" · "+eur(v.price);if(i===chV)b.classList.add("on");
     b.onclick=()=>{chV=i;if(!it.options.length)return finishPick();renderChooser();};vb.append(b);});
