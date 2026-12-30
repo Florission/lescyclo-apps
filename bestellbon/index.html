@@ -693,6 +693,12 @@ const REZEPTUREN={"name":"Rezepturen","items":[{"nr":"","name":"Limettensaft (Fl
   ins(REZEPTUREN.items,R,x=>x.grp==="Limonaden");
   saveMenuQuiet();save("kartenVersion",17);})();
 
+/* Speisekarte v18: Saft und Saftschorle (206–209) mit Auswahl der Saftart */
+(function(){if((load("kartenVersion",1)||1)>=18)return;
+  const SAFT=["206","207","208","209"];
+  for(const c of menu)if(!c.hidden)for(const it of c.items)if(SAFT.includes(it.nr)&&!(it.options||[]).length)it.options=["Mango","Maracuja","Apfel"];
+  saveMenuQuiet();save("kartenVersion",18);})();
+
 
 
 
