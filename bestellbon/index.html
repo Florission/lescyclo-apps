@@ -1673,7 +1673,7 @@ show("plan");
   $("naGo").onclick=()=>start(f=>{if(!f.notaus)return say("Bitte zuerst ein Passwort festlegen.","err",$("naMsg"));
     const l=f.geraete.filter(g=>!g.sperre&&g.id!==G.id());if(!l.length)return say("Es ist kein anderes Gerät verbunden.","err",$("naMsg"));
     open("del","Welches Gerät leeren?","Steht ein Gerät mehrfach in der Liste (eine Zeile je App), bitte alle Zeilen auswählen.","Weiter",["Old"]);
-    for(const g of l){const w=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=g.id;c.style.cssText="width:26px;height:26px;flex:none";w.style.cssText="display:flex;align-items:center;gap:10px;padding:6px 0";w.append(c,title(g)+", "+state(g));$("naPick").append(w);}});
+    for(const g of l){const w=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=g.id;c.style.cssText="width:26px;height:26px;min-height:0;flex:none;margin:0";w.style.cssText="display:flex;flex-direction:row;align-items:center;gap:10px;padding:6px 0";w.append(c,title(g)+", "+state(g));$("naPick").append(w);}});
   $("naCancel").onclick=()=>{if(!busy)close();};
   $("naForm").addEventListener("submit",e=>{e.preventDefault();run(async()=>{say("Einen Moment …","",$("naErr"));try{need();
     if(step==="name"){const id=sel[0],n=$("naName").value.trim();if(!n)return err("Bitte einen Namen eingeben.");
