@@ -438,10 +438,12 @@ pre.bon{font-family:var(--font-num);font-size:12px;background:var(--bg);border-r
         <div class="msg" id="rMsg"></div>
       </div>
       <div class="panel" id="naPanel" style="grid-column:1/-1">
-        <h2>Notaus: Kundendaten löschen</h2>
-        <p class="note">Löscht alle Gäste und alle Reservierungen (Namen, Telefonnummern, Notizen), auch die kommenden, für alle verbundenen Geräte. Tische, Bons, Speisekarte und Tischpläne bleiben erhalten. <b>Nicht</b> dabei: Kundendaten bei Wix und auf der neuen Website, selbst gespeicherte Sicherungsdateien und ältere Stände im privaten GitHub-Repo.</p>
-        <div class="actions"><button type="button" id="naGo" class="danger">Kundendaten löschen …</button><button type="button" id="naPw">Passwort festlegen oder ändern</button></div>
+        <h2>Notaus: verlorenes Gerät leeren</h2>
+        <p class="note">Entfernt auf dem gewählten Gerät alle Gäste, Reservierungen, Tische und Bons und den Zugang zum Abgleich. Das passiert, <b>sobald die App dort offen und online ist</b>. Auf den anderen Geräten bleibt alles erhalten.</p>
+        <div id="naList"></div>
+        <div class="actions"><button type="button" id="naGo" class="danger">Gerät leeren …</button><button type="button" id="naPw">Passwort festlegen oder ändern</button></div>
         <div class="msg" id="naMsg" role="status"></div>
+        <p class="note"><b>Gerät verloren? In dieser Reihenfolge:</b> 1. Hier leeren. 2. Gerät sperren und löschen: Apple unter icloud.com/find, Android unter google.com/android/find. 3. Sobald hier „geleert“ steht, spätestens nach einer Stunde: den Zugangs-Token bei GitHub löschen und die übrigen Geräte mit einem neuen verbinden. Nach dem Löschen des Tokens erreicht der Notaus das Gerät nicht mehr.</p>
       </div>
     </div>
   </section>
@@ -463,6 +465,7 @@ pre.bon{font-family:var(--font-num);font-size:12px;background:var(--bg);border-r
 <div class="overlay" id="naBox" hidden><form class="panel dialog" id="naForm" autocomplete="off">
   <h2 id="naTitle"></h2>
   <p class="note" id="naText"></p>
+  <div id="naPick"></div>
   <label id="naOldL">Passwort<input type="password" id="naOld" autocomplete="off"></label>
   <label id="naNewL">Neues Passwort (mindestens 8 Zeichen)<input type="password" id="naNew" autocomplete="new-password"></label>
   <label id="naNew2L">Neues Passwort wiederholen<input type="password" id="naNew2" autocomplete="new-password"></label>
@@ -1631,69 +1634,67 @@ show("plan");
 })();
 </script>
 <script>
-/* ---------- Notaus: alle Kundendaten löschen (Gäste und Reservierungen in reservierung.json) ----------
-   Das Passwort steht nirgends im Code: Im privaten Daten-Repo liegt nur ein gesalzener Hash (einstellungen.notaus).
-   kundenGeloescht merkt den Zeitpunkt, damit andere Geräte ihre alten Kopien ebenfalls entfernen (reservierung/shim.js). */
+/* ---------- Notaus: ein verlorenes Gerät von hier aus leeren (Gegenstück in store.js) ----------
+   Das Passwort steht nirgends im Code: In geraete.json im privaten Daten-Repo liegt nur ein gesalzener Hash. */
 (function(){
-  const N=600000,b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),un=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+  const G=LC.geraete,N=600000,b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),un=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
   async function hash(pw,salt,iter){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw.normalize("NFC")),"PBKDF2",false,["deriveBits"]);
     return b64(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:un(salt),iterations:iter},k,256));}
-  const right=async(f,pw)=>{const n=pwOf(f);return !!n&&await hash(pw,n.salt,n.iter)===n.hash;};
-  const pwOf=f=>((f.data||{}).einstellungen||{}).notaus;
-  function access(){const c=JSON.parse(localStorage.getItem("lescyclo_einkauf_sync")||"null");if(!c||!c.repo||!c.token)throw new Error("Abgleich ist auf diesem Gerät nicht eingerichtet");
-    return {url:"https://api.github.com/repos/"+c.repo+"/contents/reservierung.json",h:{"Authorization":"Bearer "+c.token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}};}
-  async function read(){const {url,h}=access(),r=await fetch(url,{cache:"no-store",headers:h});if(!r.ok)throw new Error("GitHub "+r.status);
-    const j=await r.json();return {sha:j.sha,f:JSON.parse(decodeURIComponent(escape(atob(String(j.content).replace(/\s/g,"")))))};}
-  /* frischen Stand lesen, ändern, schreiben; war ein anderes Gerät schneller, von vorn (samt Passwortprüfung) */
-  async function change(message,fn){const {url,h}=access();
-    for(let i=0;i<5;i++){const {sha,f}=await read();await fn(f);
-      f.updated=new Date().toISOString();f.rev=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-      const p=await fetch(url,{method:"PUT",headers:h,body:JSON.stringify({message,sha,content:btoa(unescape(encodeURIComponent(JSON.stringify(f))))})});
-      if(p.ok)return;if(p.status!==409&&p.status!==422)throw new Error("GitHub "+p.status);
-      await new Promise(z=>setTimeout(z,400+Math.random()*600));}
-    throw new Error("ein anderes Gerät gleicht gerade ab, bitte noch einmal versuchen");}
-  const count=f=>{const d=f.data||{},r=d.reservierungen||[],t=dayIso();return {g:(d.gaeste||[]).length,r:r.length,k:r.filter(x=>x.date>=t&&(x.status==="bestaetigt"||x.status==="da")).length};};
   const WRONG="Passwort falsch.",why=e=>e instanceof TypeError?"Keine Internetverbindung.":e.message;
-  let step="",busy=false,fails=0,until=0,pw="";
-  const err=t=>say(t,"err",$("naErr"));
-  function open(st,title,text,ok,fields){step=st;$("naTitle").textContent=title;$("naText").textContent=text;$("naOk").textContent=ok;
-    $("naOk").className="big "+(st==="pw"?"primary":"danger");
+  const APPS={bestellbon:"Bestellbon",reservierung:"Reservierung"},when=t=>t?stamp(new Date(t)):"";
+  const title=g=>g.name+" · "+(g.apps||[]).map(a=>APPS[a]||a).join(", ");
+  const state=g=>g.geleert?"✓ geleert am "+when(g.geleert):g.sperre?"⏳ wird geleert, sobald die App dort offen und online ist":"zuletzt gemeldet: "+when(g.zuletzt).slice(0,10);
+  let step="",busy=false,fails=0,until=0,pw="",sel=[],timer=null;
+  const err=t=>say(t,"err",$("naErr")),need=()=>{if(!G.on())throw new Error("Abgleich ist auf diesem Gerät nicht eingerichtet");};
+  function list(f){const box=$("naList");box.textContent="";let wait=false;
+    for(const g of f.geraete){const d=document.createElement("div"),t=document.createElement("span"),n=document.createElement("b"),x=document.createElement("button");d.className="bar";d.style.marginBottom="6px";t.style.flex="1";
+      n.textContent=title(g)+(g.id===G.id()?" (dieses Gerät)":"");t.append(n,document.createElement("br"),state(g));
+      x.type="button";x.textContent="Umbenennen";x.onclick=()=>rename(g);d.append(t);if(!g.sperre)d.append(x);box.append(d);if(g.sperre&&!g.geleert)wait=true;}
+    clearTimeout(timer);if(wait)timer=setTimeout(()=>{if(view==="einst")refresh();},15000);}
+  async function refresh(){try{need();list((await G.read()).f);}catch(e){$("naList").textContent="";say("Geräteliste nicht verfügbar: "+why(e),"err",$("naMsg"));}}
+  document.querySelector('button[data-v="einst"]').addEventListener("click",()=>{say("","",$("naMsg"));refresh();});
+  function open(st,t,text,ok,fields){step=st;$("naTitle").textContent=t;$("naText").textContent=text;$("naOk").textContent=ok;
+    $("naOk").className="big "+(st==="pw"||st==="name"?"primary":"danger");$("naPick").textContent="";
     for(const n of ["Old","New","New2"]){$("na"+n+"L").hidden=!fields.includes(n);$("na"+n).value="";}
-    say("","",$("naErr"));$("naBox").hidden=false;if(fields.length)$("na"+fields[0]).focus();}
-  function close(){$("naBox").hidden=true;step="";pw="";for(const n of ["Old","New","New2"])$("na"+n).value="";}
-  async function run(fn){if(busy)return;busy=true;for(const id of ["naOk","naCancel","naGo","naPw"])$(id).disabled=true;
-    try{await fn();}finally{busy=false;for(const id of ["naOk","naCancel","naGo","naPw"])$(id).disabled=false;}}
+    say("","",$("naErr"));$("naBox").hidden=false;if(fields.length&&st==="pw")$("na"+fields[0]).focus();}
+  function close(){$("naBox").hidden=true;step="";pw="";sel=[];$("naPick").textContent="";for(const n of ["Old","New","New2"])$("na"+n).value="";}
+  const BT=["naOk","naCancel","naGo","naPw"];
+  async function run(fn){if(busy)return;busy=true;for(const id of BT)$(id).disabled=true;
+    try{await fn();}finally{busy=false;for(const id of BT)$(id).disabled=false;}}
   /* nach 5 falschen Versuchen eine Minute Pause */
-  function pause(){const s=Math.ceil((until-Date.now())/1000);if(s>0)throw new Error(`Zu viele falsche Versuche. Bitte ${s} Sekunden warten.`);}
-  async function check(f,p){pause();if(await right(f,p)){fails=0;return;}if(++fails>=5){fails=0;until=Date.now()+60000;}throw new Error(WRONG);}
-  const start=fn=>run(async()=>{say("Prüfe …","",$("naMsg"));try{const {f}=await read();say("","",$("naMsg"));fn(f);}catch(e){say("Nicht möglich: "+why(e),"err",$("naMsg"));}});
-  const askPw=f=>pwOf(f)?open("pw","Passwort ändern","Gilt für alle verbundenen Geräte.","Speichern",["Old","New","New2"])
-    :open("pw","Passwort festlegen","Dieses Passwort schützt den Notaus auf allen verbundenen Geräten. Bitte gut merken, es lässt sich nicht anzeigen.","Speichern",["New","New2"]);
-  $("naPw").onclick=()=>start(askPw);
-  $("naGo").onclick=()=>start(f=>{if(!pwOf(f))return say("Bitte zuerst ein Passwort festlegen.","err",$("naMsg"));
-    open("del","Kundendaten löschen","Bitte das Notaus-Passwort eingeben. Gelöscht wird erst nach einer weiteren Rückfrage.","Weiter",["Old"]);});
+  async function check(f,p){const s=Math.ceil((until-Date.now())/1000);if(s>0)throw new Error(`Zu viele falsche Versuche. Bitte ${s} Sekunden warten.`);
+    const n=f.notaus;if(n&&await hash(p,n.salt,n.iter)===n.hash){fails=0;return;}
+    if(++fails>=5){fails=0;until=Date.now()+60000;}throw new Error(WRONG);}
+  const start=fn=>run(async()=>{say("Prüfe …","",$("naMsg"));try{need();const {f}=await G.read();say("","",$("naMsg"));list(f);fn(f);}catch(e){say("Nicht möglich: "+why(e),"err",$("naMsg"));}});
+  function rename(g){open("name","Gerät umbenennen","Zum Beispiel „Kassentablet“ oder „Handy Floris“.","Speichern",[]);
+    const i=document.createElement("input");i.id="naName";i.maxLength=40;i.value=g.name;i.setAttribute("aria-label","Name");$("naPick").append(i);i.focus();sel=[g.id];}
+  $("naPw").onclick=()=>start(f=>f.notaus?open("pw","Passwort ändern","Gilt für alle verbundenen Geräte.","Speichern",["Old","New","New2"])
+    :open("pw","Passwort festlegen","Dieses Passwort schützt den Notaus auf allen verbundenen Geräten. Bitte gut merken, es lässt sich nicht anzeigen.","Speichern",["New","New2"]));
+  $("naGo").onclick=()=>start(f=>{if(!f.notaus)return say("Bitte zuerst ein Passwort festlegen.","err",$("naMsg"));
+    const l=f.geraete.filter(g=>!g.sperre&&g.id!==G.id());if(!l.length)return say("Es ist kein anderes Gerät verbunden.","err",$("naMsg"));
+    open("del","Welches Gerät leeren?","Steht ein Gerät mehrfach in der Liste (eine Zeile je App), bitte alle Zeilen auswählen.","Weiter",["Old"]);
+    for(const g of l){const w=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=g.id;c.style.cssText="width:26px;height:26px;flex:none";w.style.cssText="display:flex;align-items:center;gap:10px;padding:6px 0";w.append(c,title(g)+", "+state(g));$("naPick").append(w);}});
   $("naCancel").onclick=()=>{if(!busy)close();};
-  $("naForm").addEventListener("submit",e=>{e.preventDefault();run(async()=>{say("Einen Moment …","",$("naErr"));try{
+  $("naForm").addEventListener("submit",e=>{e.preventDefault();run(async()=>{say("Einen Moment …","",$("naErr"));try{need();
+    if(step==="name"){const id=sel[0],n=$("naName").value.trim();if(!n)return err("Bitte einen Namen eingeben.");
+      const f=await G.change("geraete – umbenannt",f=>{const g=f.geraete.find(x=>x.id===id);if(!g)throw new Error("Gerät nicht gefunden");g.name=n;});close();return list(f);}
     if(step==="pw"){const o=$("naOld").value,n=$("naNew").value;
       if(n.length<8)return err("Das neue Passwort braucht mindestens 8 Zeichen.");
       if(n!==$("naNew2").value)return err("Die beiden neuen Passwörter sind verschieden.");
       const salt=b64(crypto.getRandomValues(new Uint8Array(16))),rec={salt,iter:N,hash:await hash(n,salt,N)};
-      await change("reservierung – Notaus-Passwort geändert (Bestellbon)",async f=>{
-        if(pwOf(f)){if($("naOldL").hidden)throw new Error("Es gibt schon ein Passwort. Bitte abbrechen und neu öffnen.");await check(f,o);}
-        f.data=f.data||{};f.data.einstellungen=Object.assign({},f.data.einstellungen,{notaus:rec});});
+      await G.change("geraete – Notaus-Passwort geändert",async f=>{
+        if(f.notaus){if($("naOldL").hidden)throw new Error("Es gibt schon ein Passwort. Bitte abbrechen und neu öffnen.");await check(f,o);}f.notaus=rec;});
       close();return say("Passwort gespeichert.","ok",$("naMsg"));}
-    if(step==="del"){const p=$("naOld").value;pause();const {f}=await read();await check(f,p);const c=count(f);
-      open("sure","Wirklich alles löschen?",`Es werden ${c.g} Gäste und ${c.r} Reservierungen gelöscht. Davon stehen ${c.k} heute oder später noch an, diese Gäste kommen trotzdem. In der App lässt sich das nicht rückgängig machen.`,"Ja, alle Kundendaten löschen",[]);
-      pw=p;$("naCancel").focus();return;}
-    if(step==="sure"){let c;const p=pw;
-      await change("reservierung – Kundendaten gelöscht (Bestellbon)",async f=>{await check(f,p);c=count(f);
-        f.data.reservierungen=[];f.data.gaeste=[];f.data.einstellungen=Object.assign({},f.data.einstellungen,{kundenGeloescht:new Date().toISOString()});});
-      /* Kopien auf diesem Gerät; die Reservierungs-App räumt ihren Bestand beim nächsten Abgleich selbst auf */
-      resDay={};resSent={};localStorage.removeItem(RES_KEY);
-      Object.keys(localStorage).filter(k=>k.startsWith("reservierung:auto_")).forEach(k=>localStorage.removeItem(k));
-      refreshPlanViews();renderResBar();close();
-      say(`Gelöscht: ${c.g} Gäste und ${c.r} Reservierungen. Andere Geräte ziehen nach, sobald dort die Reservierungs-App geöffnet und online ist.`,"ok",$("naMsg"));}
-  }catch(x){err((step==="sure"?"Nicht gelöscht: ":"")+why(x));}});});
+    if(step==="del"){const ids=[...$("naPick").querySelectorAll("input:checked")].map(c=>c.value),p=$("naOld").value;
+      if(!ids.length)return err("Bitte mindestens ein Gerät auswählen.");
+      const {f}=await G.read();await check(f,p);
+      open("sure","Wirklich leeren?","Geleert wird: "+f.geraete.filter(g=>ids.includes(g.id)).map(title).join("; ")+". Das lässt sich nicht zurücknehmen. Das Gerät muss danach neu verbunden werden.","Ja, Gerät leeren",[]);
+      sel=ids;pw=p;$("naCancel").focus();return;}
+    if(step==="sure"){const ids=sel,p=pw;
+      const f=await G.change("geraete – Notaus ausgelöst",async f=>{await check(f,p);const at=new Date().toISOString();
+        for(const g of f.geraete)if(ids.includes(g.id)&&!g.sperre)g.sperre=at;});
+      close();list(f);say("Notaus ausgelöst. Sobald das Gerät geleert ist, steht es oben in der Liste.","ok",$("naMsg"));}
+  }catch(x){err((step==="sure"?"Nicht ausgelöst: ":"")+why(x));}});});
 })();
 </script>
 </body>

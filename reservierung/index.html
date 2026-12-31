@@ -715,7 +715,7 @@ $("sForm").addEventListener("submit",e=>{e.preventDefault();
 $("bExport").onclick=()=>A.exportBackup(`Reservierungen_Sicherung_${todayIso()}.json`,JSON.stringify({app:"lescyclo-reservierungen",version:1,reservierungen:res,gaeste:guests,einstellungen:cfg}));
 $("bImport").onclick=()=>A.importBackup();
 window.onImport=txt=>{try{const d=JSON.parse(txt);if(d.app!=="lescyclo-reservierungen")throw 0;
-    res=d.reservierungen||[];guests=d.gaeste||[];const na=cfg.notaus;cfg=d.einstellungen||cfg;if(na)cfg.notaus=na;ensureLayout();persist();save("einstellungen",cfg);
+    res=d.reservierungen||[];guests=d.gaeste||[];cfg=d.einstellungen||cfg;ensureLayout();persist();save("einstellungen",cfg);
     renderSettings();say(`Sicherung geladen: ${res.length} Reservierungen, ${guests.length} Gäste.`,"ok",$("bMsg"));}
   catch(e){say("Das ist keine gültige Sicherungsdatei.","err",$("bMsg"));}};
 $("bClean").onclick=()=>{const b=$("bClean");if(b.textContent!=="Wirklich löschen?"){b.textContent="Wirklich löschen?";return;}

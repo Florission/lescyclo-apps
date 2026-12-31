@@ -305,10 +305,101 @@
   const call = (fn, ...args) => setTimeout(() => { if (typeof window[fn] === 'function') window[fn](...args); }, 0);
   const clean = (name) => String(name).replace(/[^a-z0-9_-]/g, '');
 
-  window.LC = { ls, deliver, pickFile, call, appUpdate, setupSync, syncNow, mergeVal, showQR, renderConnect,
+  /* ======================================================================
+     Notaus für ein verlorenes Gerät
+     – jedes verbundene Gerät steht in geraete.json im privaten Daten-Repo
+     – wird es dort gesperrt, entfernt es Gäste, Reservierungen, Tische, Bons und den GitHub-Zugang,
+       sobald die App darauf offen und online ist. Die gemeinsamen Daten im Repo bleiben.
+     ====================================================================== */
+  const DEV_KEY = 'lescyclo_geraet', AUS_KEY = 'lescyclo_notaus', DEV_FILE = 'geraete.json';
+  let dead = false, devBusy = false;
+  const devId = () => { try { return localStorage.getItem(DEV_KEY) || ''; } catch (e) { return ''; } };
+  function devName() {
+    const u = navigator.userAgent;
+    return /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? (/Mobile/.test(u) ? 'Android-Handy' : 'Android-Tablet') : /Windows/.test(u) ? 'Windows-PC' : /Macintosh/.test(u) ? 'Mac' : 'Gerät';
+  }
+  async function devRead() {
+    const r = await gh(DEV_FILE);
+    if (r.status === 404) return { sha: null, f: { v: 1, geraete: [] } };
+    if (!r.ok) throw new Error(r.status === 401 ? 'Token ungültig' : 'GitHub ' + r.status);
+    const j = await r.json(), f = JSON.parse(b64d(j.content)) || {};
+    if (!Array.isArray(f.geraete)) f.geraete = [];
+    return { sha: j.sha, f };
+  }
+  // frischen Stand lesen, ändern, schreiben; war ein anderes Gerät schneller, von vorn. fn liefert false = nichts zu schreiben
+  async function devChange(message, fn) {
+    for (let i = 0; i < 6; i++) {
+      const { sha, f } = await devRead();
+      if (await fn(f) === false) return f;
+      const body = { message, content: b64e(J(f)) };
+      if (sha) body.sha = sha;
+      const p = await gh(DEV_FILE, { method: 'PUT', body: J(body) });
+      if (p.ok) return f;
+      if (p.status !== 409 && p.status !== 422) throw new Error(p.status === 403 || p.status === 401 ? 'kein Schreibrecht' : 'GitHub ' + p.status);
+      await new Promise((z) => setTimeout(z, 300 + Math.random() * 700));
+    }
+    throw new Error('ein anderes Gerät speichert gerade, bitte noch einmal versuchen');
+  }
+  function clearDevice() {
+    for (const k of Object.keys(localStorage)) if (/^(bestellbon:|reservierung:|bon_|res_)/.test(k) || k === CFG_KEY || k === DEV_KEY) localStorage.removeItem(k);
+  }
+  async function wipe(id) {
+    // letzte noch nicht hochgeladene Bestellungen sichern, höchstens 8 Sekunden lang
+    if (isDirty()) await Promise.race([syncNow().catch(() => {}), new Promise((z) => setTimeout(z, 8000))]);
+    dead = true; S.setup = null;
+    const cfg = localStorage.getItem(CFG_KEY);
+    clearDevice();
+    localStorage.setItem(AUS_KEY, new Date().toISOString());   // andere offene Fenster auf diesem Gerät leeren sich mit
+    try {   // Vollzug melden; der Zugang ist dafür nur noch im Arbeitsspeicher
+      const c = JSON.parse(cfg), h = { 'Authorization': 'Bearer ' + c.token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+      const url = 'https://api.github.com/repos/' + c.repo + '/contents/' + DEV_FILE;
+      for (let i = 0; i < 5; i++) {
+        const j = await (await fetch(url, { cache: 'no-store', headers: h })).json(), f = JSON.parse(b64d(j.content));
+        const g = f.geraete.find((x) => x.id === id); if (!g || g.geleert) break;
+        g.geleert = new Date().toISOString();
+        const p = await fetch(url, { method: 'PUT', headers: h, body: J({ message: 'geraete – Gerät geleert (Notaus)', sha: j.sha, content: b64e(J(f)) }) });
+        if (p.ok || (p.status !== 409 && p.status !== 422)) break;
+        await new Promise((z) => setTimeout(z, 300 + Math.random() * 700));
+      }
+    } catch (e) {}
+    clearDevice();
+    location.replace(location.pathname);
+  }
+  async function devCheck() {
+    if (dead || devBusy || !syncOn()) return;
+    devBusy = true;
+    try {
+      let id = devId();
+      if (!id) { id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem(DEV_KEY, id); }
+      const day = new Date().toISOString().slice(0, 10);
+      let me = null;
+      await devChange('geraete – Gerät gemeldet', (f) => {
+        me = f.geraete.find((x) => x.id === id);
+        if (me && me.sperre) return false;
+        if (me && (me.apps || []).includes(APP) && String(me.zuletzt).slice(0, 10) === day) return false;   // höchstens einmal am Tag schreiben
+        if (!me) f.geraete.push(me = { id, name: devName(), apps: [], seit: new Date().toISOString() });
+        me.apps = [...new Set([...(me.apps || []), APP])];
+        me.zuletzt = new Date().toISOString();
+        const alt = new Date(Date.now() - 90 * 864e5).toISOString();
+        f.geraete = f.geraete.filter((x) => !x.geleert || x.geleert > alt);
+      });
+      if (me && me.sperre) await wipe(id);
+    } catch (e) { /* offline oder kein Zugriff: beim nächsten Mal */ }
+    devBusy = false;
+  }
+  if (APP === 'bestellbon' || APP === 'reservierung') {
+    window.addEventListener('storage', (e) => { if (e.key === AUS_KEY && e.newValue && !dead) { dead = true; S.setup = null; clearDevice(); location.replace(location.pathname); } });
+    window.addEventListener('load', () => setTimeout(devCheck, 300));
+    window.addEventListener('online', devCheck);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') devCheck(); });
+    setInterval(() => { if (document.visibilityState === 'visible') devCheck(); }, 60000);
+  }
+
+  window.LC = { ls, geraete: { id: devId, on: syncOn, read: devRead, change: devChange }, deliver, pickFile, call, appUpdate, setupSync, syncNow, mergeVal, showQR, renderConnect,
     kv: {
       load: (name) => ls.get('f_' + clean(name)) || '',
       save: (name, data) => {
+        if (dead) return false;
         const ok = ls.set('f_' + clean(name), String(data));
         if (S.setup && S.setup.keys.includes(clean(name))) { S.seq++; setDirty(true); refreshLabel(); if (syncOn()) schedule(300); }   // Änderung sofort hochladen
         return ok;
