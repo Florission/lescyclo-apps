@@ -51,6 +51,19 @@ window.Android = {
   }
 };
 
+// Notaus im Bestellbon hat alle Kundendaten gelöscht: alte Kopien auch auf diesem Gerät entfernen
+function notausFolgen() {
+  const am = cfg.kundenGeloescht;
+  if (!am || LC.ls.get('notaus_am') === am) return;
+  Object.keys(localStorage).filter((k) => k.startsWith('reservierung:auto_')).forEach((k) => localStorage.removeItem(k));
+  // noch nicht hochgeladene Änderungen an alten Einträgen würden sie sonst zurückbringen
+  const neu = (x) => String(x.created || '') > am;
+  const r = res.filter(neu), g = guests.filter(neu);
+  if (r.length !== res.length) { res = r; save('reservierungen', res); }
+  if (g.length !== guests.length) { guests = g; save('gaeste', guests); }
+  LC.ls.set('notaus_am', am);
+}
+
 // Abgleich zwischen Geräten (Handy / iPad / Tablet)
 LC.setupSync({
   keys: ['reservierungen', 'gaeste', 'einstellungen'],
@@ -59,6 +72,7 @@ LC.setupSync({
   onChange: () => {
     res = load('reservierungen', []); guests = load('gaeste', []);
     cfg = Object.assign({}, cfg, load('einstellungen', {}));
+    notausFolgen();
     if (editId && !res.some((r) => r.id === editId)) resetForm();
     show(view);
   }

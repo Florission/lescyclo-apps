@@ -437,6 +437,12 @@ pre.bon{font-family:var(--font-num);font-size:12px;background:var(--bg);border-r
         <div class="actions"><button id="kReset" class="danger">Speisekarte zurücksetzen</button></div>
         <div class="msg" id="rMsg"></div>
       </div>
+      <div class="panel" id="naPanel" style="grid-column:1/-1">
+        <h2>Notaus: Kundendaten löschen</h2>
+        <p class="note">Löscht alle Gäste und alle Reservierungen (Namen, Telefonnummern, Notizen), auch die kommenden, für alle verbundenen Geräte. Tische, Bons, Speisekarte und Tischpläne bleiben erhalten. <b>Nicht</b> dabei: Kundendaten bei Wix und auf der neuen Website, selbst gespeicherte Sicherungsdateien und ältere Stände im privaten GitHub-Repo.</p>
+        <div class="actions"><button type="button" id="naGo" class="danger">Kundendaten löschen …</button><button type="button" id="naPw">Passwort festlegen oder ändern</button></div>
+        <div class="msg" id="naMsg" role="status"></div>
+      </div>
     </div>
   </section>
 </div>
@@ -454,6 +460,15 @@ pre.bon{font-family:var(--font-num);font-size:12px;background:var(--bg);border-r
   </div>
 </div>
 
+<div class="overlay" id="naBox" hidden><form class="panel dialog" id="naForm" autocomplete="off">
+  <h2 id="naTitle"></h2>
+  <p class="note" id="naText"></p>
+  <label id="naOldL">Passwort<input type="password" id="naOld" autocomplete="off"></label>
+  <label id="naNewL">Neues Passwort (mindestens 8 Zeichen)<input type="password" id="naNew" autocomplete="new-password"></label>
+  <label id="naNew2L">Neues Passwort wiederholen<input type="password" id="naNew2" autocomplete="new-password"></label>
+  <div class="msg" id="naErr" role="alert"></div>
+  <div class="actions"><button type="button" id="naCancel">Abbrechen</button><button type="submit" id="naOk" class="big"></button></div>
+</form></div>
 <div class="overlay" id="imBox" hidden><div class="panel dialog tpDlg">
   <h2 id="imTitle">Artikel verschieben</h2>
   <div class="note">1. Artikel und Menge wählen · 2. Ziel-Tisch antippen. Ist der Tisch besetzt, kommen die Artikel auf dessen Rechnung.</div>
@@ -1613,6 +1628,72 @@ show("plan");
   function close(){if(ov)ov.remove();ov=null;}
   btn.onclick=()=>{if(!st)return;close();ov=document.createElement("div");ov.id="webOv";const b=document.createElement("div");b.className="webBox";ov.append(b);ov.onclick=e=>{if(e.target===ov)close();};document.body.append(ov);draw();poll();};
   setTimeout(poll,3000);setInterval(poll,5*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll();});
+})();
+</script>
+<script>
+/* ---------- Notaus: alle Kundendaten löschen (Gäste und Reservierungen in reservierung.json) ----------
+   Das Passwort steht nirgends im Code: Im privaten Daten-Repo liegt nur ein gesalzener Hash (einstellungen.notaus).
+   kundenGeloescht merkt den Zeitpunkt, damit andere Geräte ihre alten Kopien ebenfalls entfernen (reservierung/shim.js). */
+(function(){
+  const N=600000,b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),un=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+  async function hash(pw,salt,iter){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw.normalize("NFC")),"PBKDF2",false,["deriveBits"]);
+    return b64(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:un(salt),iterations:iter},k,256));}
+  const right=async(f,pw)=>{const n=pwOf(f);return !!n&&await hash(pw,n.salt,n.iter)===n.hash;};
+  const pwOf=f=>((f.data||{}).einstellungen||{}).notaus;
+  function access(){const c=JSON.parse(localStorage.getItem("lescyclo_einkauf_sync")||"null");if(!c||!c.repo||!c.token)throw new Error("Abgleich ist auf diesem Gerät nicht eingerichtet");
+    return {url:"https://api.github.com/repos/"+c.repo+"/contents/reservierung.json",h:{"Authorization":"Bearer "+c.token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}};}
+  async function read(){const {url,h}=access(),r=await fetch(url,{cache:"no-store",headers:h});if(!r.ok)throw new Error("GitHub "+r.status);
+    const j=await r.json();return {sha:j.sha,f:JSON.parse(decodeURIComponent(escape(atob(String(j.content).replace(/\s/g,"")))))};}
+  /* frischen Stand lesen, ändern, schreiben; war ein anderes Gerät schneller, von vorn (samt Passwortprüfung) */
+  async function change(message,fn){const {url,h}=access();
+    for(let i=0;i<5;i++){const {sha,f}=await read();await fn(f);
+      f.updated=new Date().toISOString();f.rev=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+      const p=await fetch(url,{method:"PUT",headers:h,body:JSON.stringify({message,sha,content:btoa(unescape(encodeURIComponent(JSON.stringify(f))))})});
+      if(p.ok)return;if(p.status!==409&&p.status!==422)throw new Error("GitHub "+p.status);
+      await new Promise(z=>setTimeout(z,400+Math.random()*600));}
+    throw new Error("ein anderes Gerät gleicht gerade ab, bitte noch einmal versuchen");}
+  const count=f=>{const d=f.data||{},r=d.reservierungen||[],t=dayIso();return {g:(d.gaeste||[]).length,r:r.length,k:r.filter(x=>x.date>=t&&(x.status==="bestaetigt"||x.status==="da")).length};};
+  const WRONG="Passwort falsch.",why=e=>e instanceof TypeError?"Keine Internetverbindung.":e.message;
+  let step="",busy=false,fails=0,until=0,pw="";
+  const err=t=>say(t,"err",$("naErr"));
+  function open(st,title,text,ok,fields){step=st;$("naTitle").textContent=title;$("naText").textContent=text;$("naOk").textContent=ok;
+    $("naOk").className="big "+(st==="pw"?"primary":"danger");
+    for(const n of ["Old","New","New2"]){$("na"+n+"L").hidden=!fields.includes(n);$("na"+n).value="";}
+    say("","",$("naErr"));$("naBox").hidden=false;if(fields.length)$("na"+fields[0]).focus();}
+  function close(){$("naBox").hidden=true;step="";pw="";for(const n of ["Old","New","New2"])$("na"+n).value="";}
+  async function run(fn){if(busy)return;busy=true;for(const id of ["naOk","naCancel","naGo","naPw"])$(id).disabled=true;
+    try{await fn();}finally{busy=false;for(const id of ["naOk","naCancel","naGo","naPw"])$(id).disabled=false;}}
+  /* nach 5 falschen Versuchen eine Minute Pause */
+  function pause(){const s=Math.ceil((until-Date.now())/1000);if(s>0)throw new Error(`Zu viele falsche Versuche. Bitte ${s} Sekunden warten.`);}
+  async function check(f,p){pause();if(await right(f,p)){fails=0;return;}if(++fails>=5){fails=0;until=Date.now()+60000;}throw new Error(WRONG);}
+  const start=fn=>run(async()=>{say("Prüfe …","",$("naMsg"));try{const {f}=await read();say("","",$("naMsg"));fn(f);}catch(e){say("Nicht möglich: "+why(e),"err",$("naMsg"));}});
+  const askPw=f=>pwOf(f)?open("pw","Passwort ändern","Gilt für alle verbundenen Geräte.","Speichern",["Old","New","New2"])
+    :open("pw","Passwort festlegen","Dieses Passwort schützt den Notaus auf allen verbundenen Geräten. Bitte gut merken, es lässt sich nicht anzeigen.","Speichern",["New","New2"]);
+  $("naPw").onclick=()=>start(askPw);
+  $("naGo").onclick=()=>start(f=>{if(!pwOf(f))return say("Bitte zuerst ein Passwort festlegen.","err",$("naMsg"));
+    open("del","Kundendaten löschen","Bitte das Notaus-Passwort eingeben. Gelöscht wird erst nach einer weiteren Rückfrage.","Weiter",["Old"]);});
+  $("naCancel").onclick=()=>{if(!busy)close();};
+  $("naForm").addEventListener("submit",e=>{e.preventDefault();run(async()=>{say("Einen Moment …","",$("naErr"));try{
+    if(step==="pw"){const o=$("naOld").value,n=$("naNew").value;
+      if(n.length<8)return err("Das neue Passwort braucht mindestens 8 Zeichen.");
+      if(n!==$("naNew2").value)return err("Die beiden neuen Passwörter sind verschieden.");
+      const salt=b64(crypto.getRandomValues(new Uint8Array(16))),rec={salt,iter:N,hash:await hash(n,salt,N)};
+      await change("reservierung – Notaus-Passwort geändert (Bestellbon)",async f=>{
+        if(pwOf(f)){if($("naOldL").hidden)throw new Error("Es gibt schon ein Passwort. Bitte abbrechen und neu öffnen.");await check(f,o);}
+        f.data=f.data||{};f.data.einstellungen=Object.assign({},f.data.einstellungen,{notaus:rec});});
+      close();return say("Passwort gespeichert.","ok",$("naMsg"));}
+    if(step==="del"){const p=$("naOld").value;pause();const {f}=await read();await check(f,p);const c=count(f);
+      open("sure","Wirklich alles löschen?",`Es werden ${c.g} Gäste und ${c.r} Reservierungen gelöscht. Davon stehen ${c.k} heute oder später noch an, diese Gäste kommen trotzdem. In der App lässt sich das nicht rückgängig machen.`,"Ja, alle Kundendaten löschen",[]);
+      pw=p;$("naCancel").focus();return;}
+    if(step==="sure"){let c;const p=pw;
+      await change("reservierung – Kundendaten gelöscht (Bestellbon)",async f=>{await check(f,p);c=count(f);
+        f.data.reservierungen=[];f.data.gaeste=[];f.data.einstellungen=Object.assign({},f.data.einstellungen,{kundenGeloescht:new Date().toISOString()});});
+      /* Kopien auf diesem Gerät; die Reservierungs-App räumt ihren Bestand beim nächsten Abgleich selbst auf */
+      resDay={};resSent={};localStorage.removeItem(RES_KEY);
+      Object.keys(localStorage).filter(k=>k.startsWith("reservierung:auto_")).forEach(k=>localStorage.removeItem(k));
+      refreshPlanViews();renderResBar();close();
+      say(`Gelöscht: ${c.g} Gäste und ${c.r} Reservierungen. Andere Geräte ziehen nach, sobald dort die Reservierungs-App geöffnet und online ist.`,"ok",$("naMsg"));}
+  }catch(x){err((step==="sure"?"Nicht gelöscht: ":"")+why(x));}});});
 })();
 </script>
 </body>
